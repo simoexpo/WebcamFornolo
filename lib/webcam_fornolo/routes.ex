@@ -1,8 +1,6 @@
 defmodule WebcamFornolo.Routes do
-  use Plug.Router
+  use Plug.Router, copy_opts_to_assign: :router_opts
   use Plug.ErrorHandler
-
-  require Logger
 
   alias WebcamFornolo.Routes
 
@@ -49,7 +47,7 @@ defmodule WebcamFornolo.Routes do
       at: "/",
       from: :webcam_fornolo,
       gzip: false,
-      only: ~w(css vendor fonts img js robots.txt)
+      only: ~w(css img js robots.txt)
     )
 
     plug(Plug.RequestId)
@@ -77,14 +75,15 @@ defmodule WebcamFornolo.Routes do
   end
 
   plug(:match)
-  plug(:assign_options, builder_opts())
+  plug(:assign_options)
   plug(:dispatch)
 
   forward("/api", to: ApiRoutes)
 
   forward("/", to: StaticAssetRoutes)
 
-  defp assign_options(conn, opts) do
-    Enum.reduce(opts, conn, fn {key, value}, acc -> Plug.Conn.assign(acc, key, value) end)
+  # Options given to the router (the providers injected by tests) become conn assigns.
+  defp assign_options(conn, _opts) do
+    Enum.reduce(conn.assigns.router_opts, conn, fn {key, value}, acc -> Plug.Conn.assign(acc, key, value) end)
   end
 end

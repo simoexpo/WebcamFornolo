@@ -1,8 +1,6 @@
 defmodule WebcamFornolo.Routes.Plug.Authentication do
   import Plug.Conn
 
-  require Logger
-
   alias WebcamFornolo.Service.Authentication.CacheAuthService
 
   @auth_provider_key :authentication_provider

@@ -1,6 +1,7 @@
 defmodule WebcamFornolo.Routes.Plug.AuthenticationTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Test
+  import Plug.Conn
 
   import WebcamFornolo.Routes.Plug.Authentication, only: [validate_token: 2]
 

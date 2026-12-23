@@ -31,7 +31,7 @@
 #   defp expiry_token do
 #     cache = Application.get_env(:webcam_fornolo, :app_cache)
 #     {:ok, {token, _}} = Cachex.get(cache, @cache_key)
-#     Cachex.put(cache, @cache_key, {token, DateTimeUtil.now() |> Timex.shift(seconds: -10)})
+#     Cachex.put(cache, @cache_key, {token, DateTimeUtil.now() |> DateTime.add(-10, :second)})
 #   end
 
 #   defp retrieve_token do

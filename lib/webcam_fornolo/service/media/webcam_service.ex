@@ -12,8 +12,6 @@ defmodule WebcamFornolo.Service.Media.WebcamService do
 
   @webcam1_file "01.jpg"
   @webcam2_file "02.jpg"
-  @locale "it"
-  @datetime_format "{WDshort} {0D} {Mshort} {YYYY} {h24}:{m}:{s}"
   @webcam1_left_label "Località Fornolo (PR) - Alta Val Ceno"
   @webcam2_left_label "Località Fornolo (PR) - Alta Val Ceno"
   @webcam_image_remote_path "webcam"
@@ -97,7 +95,7 @@ defmodule WebcamFornolo.Service.Media.WebcamService do
         :error -> "N.D"
       end
 
-    now = created_at |> DateTimeUtil.to_local() |> Timex.lformat!(@datetime_format, @locale)
+    now = created_at |> DateTimeUtil.to_local() |> DateTimeUtil.format_it()
     "Temperatura: #{temp} - #{now}"
   end
 

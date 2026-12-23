@@ -6,7 +6,7 @@ defmodule WebcamFornolo.Mapper.MediaFileMapperTest do
   alias WebcamFornolo.Model.MediaFile
 
   test "MediaFileMapper should crete a MediaFile from a MediaFileEntity" do
-    now = Timex.now()
+    now = DateTime.utc_now()
     media_file_entity = %MediaFileEntity{
       id: 1,
       name: "name",
@@ -27,7 +27,7 @@ defmodule WebcamFornolo.Mapper.MediaFileMapperTest do
   end
 
   test "MediaFileMapper should crete a MediaFile from a MediaFileEntity with a given path" do
-    now = Timex.now()
+    now = DateTime.utc_now()
     media_file_entity = %MediaFileEntity{
       id: 1,
       name: "name",
@@ -49,7 +49,7 @@ defmodule WebcamFornolo.Mapper.MediaFileMapperTest do
   end
 
   test "MediaFileMapper should crete a MediaFile from a valid Map" do
-    now = Timex.now()
+    now = DateTime.utc_now()
     map = %{
       filename: "name",
       path: "path",
@@ -73,7 +73,7 @@ defmodule WebcamFornolo.Mapper.MediaFileMapperTest do
   end
 
   test "MediaFileMapper should fail to crete a MediaFile from an invalid Map" do
-    now = Timex.now()
+    now = DateTime.utc_now()
     invalid_map = %{
       filename: "name",
       description: "description",

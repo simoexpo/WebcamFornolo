@@ -33,4 +33,12 @@ defmodule WebcamFornolo.Util.DateTimeUtilTest do
 
     assert date_time == ~U[2020-01-23 19:03:09Z]
   end
+
+  test "DateTimeUtil should format a DateTime in Italian" do
+    winter = DateTimeUtil.to_local(~U[2026-12-23 13:17:36Z])
+    summer = DateTimeUtil.to_local(~U[2026-08-02 07:05:09Z])
+
+    assert DateTimeUtil.format_it(winter) == "Mer 23 Dic 2026 14:17:36"
+    assert DateTimeUtil.format_it(summer) == "Dom 02 Ago 2026 09:05:09"
+  end
 end

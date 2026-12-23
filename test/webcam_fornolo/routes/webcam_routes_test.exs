@@ -1,6 +1,7 @@
 defmodule WebcamFornolo.Routes.WebcamRoutesTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Test
+  import Plug.Conn
 
   alias WebcamFornolo.Routes
   alias WebcamFornolo.ServiceFixtures.DummyWebcamService

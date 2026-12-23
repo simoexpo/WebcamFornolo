@@ -5,7 +5,7 @@ defmodule WebcamFornolo.Mixfile do
     [
       app: :webcam_fornolo,
       version: "0.0.1",
-      elixir: ">= 1.18.4",
+      elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
@@ -38,24 +38,24 @@ defmodule WebcamFornolo.Mixfile do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:ecto_sql, "~> 3.13.2"},
-      {:postgrex, ">= 0.19.0"},
-      {:ex_aws, "~> 2.5.10"},
-      {:ex_aws_s3, "~> 2.5.7"},
+      {:ecto_sql, "~> 3.15"},
+      {:postgrex, "~> 0.23"},
+      {:ex_aws, "~> 2.8"},
+      {:ex_aws_s3, "~> 2.6"},
       {:sweet_xml, "~> 0.7.5"},
-      {:jason, "~> 1.4.4", override: true},
-      {:bandit, "~> 1.7.0"},
+      {:jason, "~> 1.4", override: true},
+      {:bandit, "~> 1.16"},
       {:safeexstruct, github: "simoexpo/SafeExStruct", tag: "v0.4.0", override: true},
-      {:elixatmo, github: "simoexpo/ElixAtmo", tag: "v0.4.0"},
-      {:hackney, "~> 1.24.1"},
-      {:timex, "~> 3.7.13"},
-      {:cachex, "~> 4.1.0"},
-      {:mogrify, "~> 0.9.3"},
+      {:elixatmo, github: "simoexpo/ElixAtmo", tag: "v0.5.0"},
+      {:req, "~> 0.5"},
+      {:tz, "~> 0.28"},
+      {:cachex, "~> 4.1"},
+      {:mogrify, "~> 0.10"},
       {:elixir_uuid, "~> 1.2.1"},
       {:librarian, "~> 0.2.0"},
-      {:dialyxir, "~> 1.4.5", only: [:dev], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev], runtime: false},
       {:excoveralls, "~> 0.18.5", only: [:test]},
-      {:credo, "~> 1.7.12", only: [:dev, :test], runtime: false}
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
     ]
   end
 

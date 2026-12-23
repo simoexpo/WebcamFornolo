@@ -1,6 +1,6 @@
 defmodule WebcamFornolo.Routes.WeatherRouteTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Test
 
   alias WebcamFornolo.Routes
   alias WebcamFornolo.ServiceFixtures.DummyWeatherService

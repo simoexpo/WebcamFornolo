@@ -41,7 +41,7 @@ defmodule WebcamFornolo.Routes.MediaRoutes do
     import WebcamFornolo.Routes.Plug.Authentication, only: [validate_token: 2]
 
     plug(:match)
-    plug(:validate_token, builder_opts())
+    plug(:validate_token)
     plug(:dispatch)
 
     post "/media" do

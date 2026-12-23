@@ -26,7 +26,7 @@ defmodule WebcamFornolo.Mapper.WeatherDataMapperTest do
         humidity: 76,
         rain: 0
       },
-      time: Timex.from_unix(1579799339, :second) |> Timex.to_datetime(@timezone)
+      time: DateTime.from_unix!(1579799339) |> DateTime.shift_zone!(@timezone)
     }
     assert WeatherDataMapper.from(weather_data_sample()) == {:ok, expected}
   end
