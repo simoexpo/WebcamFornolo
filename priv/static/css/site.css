@@ -7,7 +7,7 @@
   --ink: #17282d;
   --muted: #5d6f73;
   --line: #e2ddd3;
-  --accent: #b9502a;        /* the terracotta of Fornolo's roofs */
+  --accent: #2b6cb0;        /* alpine blue, like the band on the webcam frames */
   --accent-ink: #ffffff;
   --pine: #1f4a4f;
   --ok: #2e8b57;
@@ -26,8 +26,8 @@
     --ink: #e9eeec;
     --muted: #9aacae;
     --line: #26393e;
-    --accent: #e0774d;
-    --accent-ink: #1a0d06;
+    --accent: #7db4ea;
+    --accent-ink: #06121f;
     --pine: #9fd0c8;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
   }
@@ -239,7 +239,7 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 .prose a { color: var(--accent); }
 
 .kit { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin-top: 1rem; }
-.kit a { display: block; text-decoration: none; }
+.kit a { display: block; text-decoration: none; color: var(--ink); }
 .kit a:hover { outline: 2px solid var(--accent); }
 .kit .qty { font-family: var(--serif); font-size: 2rem; color: var(--accent); line-height: 1; }
 .kit h3 { font-size: 1.1rem; margin: .4rem 0 .2rem; }
@@ -271,7 +271,7 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 .field label { font-weight: 600; font-size: .92rem; }
 input[type="password"], input[type="file"], textarea {
   font: inherit; color: var(--ink); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 10px; padding: .7rem .8rem; width: 100%;
+  border: 1px solid var(--line); border-radius: 10px; padding: .55rem .75rem; width: 100%;
 }
 textarea { resize: vertical; min-height: 5rem; }
 
@@ -279,7 +279,7 @@ textarea { resize: vertical; min-height: 5rem; }
   font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   background: var(--accent); color: var(--accent-ink); border: 1px solid transparent;
-  border-radius: 999px; padding: .65rem 1.3rem;
+  border-radius: 999px; padding: .4rem 1rem; font-size: .92rem;
 }
 .btn:hover { filter: brightness(1.08); }
 .btn:disabled { opacity: .6; cursor: progress; }
