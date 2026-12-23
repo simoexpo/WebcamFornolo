@@ -1,239 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 
 <head>
-
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="">
-  <meta name="author" content="">
-  <meta name="referrer" content="no-referrer" />
-
-  <title>Webcam Fornolo | Live webcam</title>
-  <link rel="shortcut icon" href="/img/webcamicon.ico" />
-
-  <!-- Bootstrap core CSS -->
-  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Custom fonts for this template -->
-  <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-  <link href='https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic' rel='stylesheet'
-    type='text/css'>
-  <link
-    href='https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800'
-    rel='stylesheet' type='text/css'>
-  <link href="/vendor/lightbox2/css/lightbox.css" rel="stylesheet">
-
-  <!-- Custom styles for this template -->
-  <link href="/css/webcam-fornolo.css" rel="stylesheet">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webcam Fornolo | Galleria</title>
+  <meta name="description" content="Le foto di Fornolo, alta Val Ceno.">
+  <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a1d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/webcamicon.ico">
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/gallery.js"></script>
 </head>
 
-<body>
+<body data-page="gallery" data-title="Galleria" data-eyebrow="Webcam Fornolo">
 
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
-    <div class="container">
-      <a class="navbar-brand" href="/index.html">webcamfornolo</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
-        aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        Menu
-        <i class="fas fa-bars"></i>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarResponsive">
-        <ul class="navbar-nav ms-auto">
-        </ul>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Page Header -->
-  <header class="masthead">
-    <div class="row">
-      <div class="overlay"></div>
-      <picture>
-        <source media="(max-width: 576px)" srcset="/img/snow-bg-small.jpg">
-        <img  class="header-background" src="/img/snow-bg-3840.jpg">
-      </picture>
-      <div class="site-heading">
-          <h1>Località FORNOLO<br>Comune di Bedonia (PR)</h1>
-          <span id="weather-data" class="subheading">&nbsp;</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-10 col-md-10 mx-auto">
-        <div class="post-preview">
-          <h2 class="page-title">
-            Gallery
-          </h2>
-          <div class="page-content" id='searchListing'>
-            <div class="container" id='photo_container'></div>
-            <div class="d-flex justify-content-center">
-              <div class="spinner-border text-primary d-none" style="width: 4rem; height: 4rem;" role="status">
-                <span class="sr-only">Loading...</span>
-              </div>
-            </div>
-            <div id='end-of-results' class='d-none alert alert-info text-center'>
-              <em>end of results</em>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <hr>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-8 col-md-10 mx-auto">
-          <ul class="list-inline text-center">
-            <li class="list-inline-item">
-              <a href="https://github.com/simoexpo/WebcamFornolo" target="_blank" rel="noopener noreferrer">
-                <span class="fa-stack fa-lg">
-                  <i class="fab fa-github fa-stack-2x"></i>
-                </span>
-              </a>
-            </li>
-          </ul>
-          <p class="copyright text-muted">Copyright &copy; webcamfornolo.org 2020</p>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Bootstrap core JavaScript -->
-  <script src="/vendor/jquery/jquery.min.js"></script>
-  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-
-  <!-- Custom scripts for this template -->
-  <script src="/js/webcam-fornolo.js"></script>
-  <script src="/js/infinite-scroll.js"></script>
-
-  <script>
-    function getMedia(page, rpp) {
-      $.ajax({
-        url: `/api/media?page=${page}&rpp=${rpp}`,
-        type: 'GET',
-        contentType: "application/json",
-        success: function (response) {
-          window.scrollTo(0, 0);
-          var media = response.items
-          var pageSize = response.total_pages
-          populatePhotoView(media);
-        }
-      });
-    };
-
-    function deleteMedia(id) {
-      $.ajax({
-        url: `/api/media/${id}`,
-        type: 'DELETE',
-        headers: {
-          'authorization': `Bearer ${getToken()}`
-        },
-        success: function (response) {
-          location.reload();
-        }
-      });
-    };
-
-    function populatePhotoView(media) {
-      var photoContainer = document.getElementById("photo_container");
-      var counter = 0;
-      media.forEach(function (img) {
-        if (counter % 3 == 0) {
-          var rowDiv = document.createElement('div');
-          rowDiv.classList.add("row");
-          rowDiv.classList.add("align-items-center");
-          photoContainer.appendChild(rowDiv);
-        }
-        var colDiv = document.createElement('div');
-        colDiv.classList.add("col-sm");
-        colDiv.classList.add("mb-3");
-        colDiv.classList.add("text-center");
-        colDiv.setAttribute("style", "margin-left: 0;");
-
-        var aNode = document.createElement('a');
-        aNode.setAttribute("href", `${img.path}`);
-        if (img.description) {
-          aNode.setAttribute("data-title", img.description);
-        }
-
-        if (img.content_type.startsWith("video")) {
-          var videoNode = document.createElement('video');
-          videoNode.classList.add("img-fluid");
-          videoNode.setAttribute("controls", "")
-          var sourceNode = document.createElement('source');
-          sourceNode.src = `${img.path}`;
-          sourceNode.type = "video/mp4";
-          videoNode.appendChild(sourceNode);
-          aNode.appendChild(videoNode);
-        } else {
-          aNode.setAttribute("data-lightbox", "gallery");
-          var imgNode = document.createElement('img');
-          imgNode.classList.add("img-fluid");
-          imgNode.src = `${img.path}`;
-          aNode.appendChild(imgNode);
-        }
-        colDiv.appendChild(aNode);
-        if (isLogged()) {
-          var removeBtn = document.createElement('a');
-          removeBtn.classList.add("btn");
-          removeBtn.classList.add("btn-danger");
-          removeBtn.classList.add("btn-sm");
-          removeBtn.setAttribute("onclick", `deleteMedia(${img.id});`);
-          removeBtn.setAttribute("style", "margin: 2px;");
-          removeBtn.text = "Remove";
-          colDiv.appendChild(removeBtn);
-        }
-        photoContainer.lastChild.appendChild(colDiv);
-        counter++;
-      });
-    };
-
-    // init page
-    getMedia(0, 9);
-
-    // setup infinite scroll
-    (function ($) {
-      $(function () {
-        $('#searchListing').infiniteScroll({
-          calculateBottom: function () {
-            return ($('#searchListing').position().top + $('#searchListing').height()) - $(window)
-              .height() + 50;
-          },
-          processResults: function (results) {
-            var media = results.items;
-            populatePhotoView(media);
-          },
-          responseIsEmpty: function (results) {
-            return results.items.length == 0;
-          },
-          getUrl: function (currentPage) {
-            return `/api/media?page=${currentPage}&rpp=9`;
-          }
-        });
-      });
-    }(jQuery));
-  </script>
-
-  <!-- Lightboxh -->
-  <script src="/vendor/lightbox2/js/lightbox.js"></script>
-
-  <script>
-    lightbox.option({
-      'disableScrolling': true,
-      'fadeDuration': 200,
-      'imageFadeDuration': 200
-    })
-  </script>
+  <main class="wrap">
+    <section aria-label="Foto">
+      <div class="gallery" id="gallery"></div>
+      <p class="gallery-status" id="gallery-status" aria-live="polite">Caricamento…</p>
+    </section>
+  </main>
 
 </body>
 
