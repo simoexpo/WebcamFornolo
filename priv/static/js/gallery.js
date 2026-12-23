@@ -56,6 +56,13 @@ async function loadMore() {
   loading = false;
 }
 
-// Load the next page whenever the status line scrolls near the viewport.
-new IntersectionObserver((entries) => { if (entries[0].isIntersecting) loadMore(); }, { rootMargin: "600px" }).observe(status);
-loadMore();
+// Infinite scroll: load the next page whenever the status line comes near the viewport.
+// The observer only fires on changes, so it is re-armed after each page: if the page just
+// loaded was too short to push the status line away, the next one loads straight after.
+const observer = new IntersectionObserver(async (entries) => {
+  if (!entries[0].isIntersecting) return;
+  await loadMore();
+  observer.unobserve(status);
+  if (!done) observer.observe(status);
+}, { rootMargin: "600px" });
+observer.observe(status);

@@ -13,7 +13,7 @@ const CAMS = [
 const camSrc = (id) => `/api/webcam/${id}?t=${Date.now()}`;
 
 function renderCam(cam) {
-  const img = el("img", { alt: `${cam.name}: ${cam.caption}`, width: 1920, height: 1120 });
+  const img = el("img", { id: `cam-${cam.id}`, alt: `${cam.name}: ${cam.caption}`, width: 1920, height: 1120 });
   const view = el("button", { class: "cam-view loading", type: "button", "aria-label": `Ingrandisci ${cam.name}` },
     img,
     el("span", { class: "badge", html: "<i></i>LIVE" }),
@@ -28,7 +28,11 @@ function renderCam(cam) {
     next.src = camSrc(cam.id);
   };
 
-  view.onclick = () => openLightbox(CAMS.map((c) => ({ src: camSrc(c.id), caption: `${c.name} — ${c.caption}` })), CAMS.indexOf(cam));
+  // Open with the frames already on the page: they are in the browser cache, so they show instantly.
+  view.onclick = () => openLightbox(
+    CAMS.map((c) => ({ src: document.getElementById(`cam-${c.id}`)?.src || camSrc(c.id), caption: `${c.name} — ${c.caption}` })),
+    CAMS.indexOf(cam),
+  );
 
   const refresh = el("button", { class: "icon-btn", type: "button", title: "Aggiorna", "aria-label": `Aggiorna ${cam.name}`, html: ICONS.refresh, onclick: load });
   const expand = el("button", { class: "icon-btn", type: "button", title: "Schermo intero", "aria-label": `Ingrandisci ${cam.name}`, html: ICONS.expand, onclick: view.onclick });

@@ -9,7 +9,6 @@ export const PLACE = {
   timezone: "Europe/Rome",
 };
 
-const CONTACT = "mailto:webcamfornolo@gmail.com";
 const REPO = "https://github.com/simoexpo/WebcamFornolo";
 
 // ---------- tiny helpers ----------
@@ -62,7 +61,7 @@ export const ICONS = {
 const fmt = (value, digits = 0) =>
   value == null || Number.isNaN(value)
     ? "—"
-    : value.toLocaleString("it-IT", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    : value.toLocaleString("it-IT", { minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "negative" });
 
 export const fmtTime = (date) =>
   new Date(date).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: PLACE.timezone });
@@ -105,7 +104,6 @@ function renderTopbar(current) {
     if (page.admin && !isLogged()) continue;
     nav.append(el("a", { href: page.href, "aria-current": page.id === current ? "page" : null }, page.label));
   }
-  nav.append(el("a", { href: CONTACT }, "Contatti"));
   nav.append(
     isLogged()
       ? el("button", { type: "button", onclick: logout }, "Esci")
@@ -248,7 +246,18 @@ function ensureLightbox() {
   const state = { items: [], index: 0 };
   const show = () => {
     const item = state.items[state.index];
-    img.src = item.src;
+    // Take the previous picture away at once, so it never lingers while the new one loads.
+    img.removeAttribute("src");
+    img.hidden = true;
+    dialog.classList.add("loading");
+    const pending = new Image();
+    pending.onload = pending.onerror = () => {
+      if (state.items[state.index] !== item) return; // the user already moved on
+      img.src = item.src;
+      img.hidden = false;
+      dialog.classList.remove("loading");
+    };
+    pending.src = item.src;
     img.alt = item.caption ?? "";
     caption.textContent = item.caption ?? "";
     prev.hidden = next.hidden = state.items.length < 2;
