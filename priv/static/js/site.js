@@ -35,7 +35,6 @@ const CLOUD = `<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 11.1 3.5 3.5 0 
 const CLOUD_HIGH = `<path d="M7 15h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 8.1 3.5 3.5 0 0 0 7 15z"/>`;
 
 export const ICONS = {
-  logo: svg(`<path d="M3 19l6-10 4 6 2-3 6 7z"/><circle cx="17" cy="6" r="2"/>`),
   menu: svg(`<path d="M4 7h16M4 12h16M4 17h16"/>`),
   close: svg(`<path d="M6 6l12 12M18 6L6 18"/>`),
   prev: svg(`<path d="M15 5l-7 7 7 7"/>`),
@@ -118,7 +117,7 @@ function renderTopbar(current) {
 
   return el("div", { class: "topbar" },
     el("div", { class: "wrap" },
-      el("a", { class: "brand", href: "/index.html", html: `${ICONS.logo}<span>Webcam Fornolo</span>` }),
+      el("a", { class: "brand", href: "/index.html" }, "Webcam Fornolo"),
       toggle,
       nav,
     ),

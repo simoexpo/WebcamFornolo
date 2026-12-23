@@ -75,7 +75,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; mar
   font-family: var(--serif); font-size: 1.2rem; font-weight: 600;
   text-decoration: none; margin-right: auto; white-space: nowrap;
 }
-.brand svg { width: 26px; height: 26px; color: var(--accent); }
 
 .nav { display: flex; align-items: center; gap: .15rem; }
 .nav a, .nav button {
