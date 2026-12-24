@@ -46,7 +46,7 @@ defmodule WebcamFornolo.Mixfile do
       {:jason, "~> 1.4", override: true},
       {:bandit, "~> 1.16"},
       {:safeexstruct, github: "simoexpo/SafeExStruct", tag: "v0.4.0", override: true},
-      {:elixatmo, github: "simoexpo/ElixAtmo", tag: "v0.5.0"},
+      {:elixatmo, github: "simoexpo/ElixAtmo", tag: "v0.5.1"},
       {:req, "~> 0.5"},
       {:tz, "~> 0.28"},
       {:cachex, "~> 4.1"},
