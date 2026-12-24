@@ -10,21 +10,21 @@ jobs:
   build:
 
     name: Build
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     env:
       MIX_ENV: 'test'
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: '1.18.4' # Define the elixir version [required]
-          otp-version: '28.0.1' # Define the OTP version [required]
+          elixir-version: '1.20.3' # Define the elixir version [required]
+          otp-version: '29.0.5' # Define the OTP version [required]
       - name: Restore dependencies and build cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: |
             deps
@@ -39,7 +39,7 @@ jobs:
   test:
 
     name: Test
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: build
 
     env:
@@ -54,15 +54,14 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       - name: Set up Elixir
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: '1.18.4' # Define the elixir version [required]
-          otp-version: '28.0.1' # Define the OTP version [required]
-          experimental-otp: true
+          elixir-version: '1.20.3' # Define the elixir version [required]
+          otp-version: '29.0.5' # Define the OTP version [required]
       - name: Restore dependencies and build cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: |
             deps
@@ -72,7 +71,7 @@ jobs:
       - name: Start PostgreSQL
         uses: harmon758/postgresql-action@v1
         with:
-          postgresql version: '14.4'
+          postgresql version: '17'
           postgresql db: "webcam_fornolo_test"
           postgresql user: "user"
           postgresql password: "pass"
@@ -84,7 +83,7 @@ jobs:
   deploy:
 
     name: Fly Deploy
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     needs: test
     if: github.ref == 'refs/heads/master'
 
@@ -93,7 +92,7 @@ jobs:
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       - name: Set up flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy

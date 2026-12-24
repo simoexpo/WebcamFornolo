@@ -1,8 +1,7 @@
 import Config
 
 # Database configuration
-config :webcam_fornolo, WebcamFornolo.Dal.Db.Repo,
-  url: System.get_env("DATABASE_URL")
+config :webcam_fornolo, WebcamFornolo.Dal.Db.Repo, url: System.get_env("DATABASE_URL")
 
 # ElixAtmo configurtion to access netatmo weather station
 config :elixatmo,
@@ -16,7 +15,7 @@ config :ex_aws,
   access_key_id: System.get_env("AWS_ACCESS_KEY_ID"),
   secret_access_key: System.get_env("AWS_SECRET_ACCESS_KEY")
 
-#S3 bucket config
+# S3 bucket config
 config :ex_aws, :s3,
   scheme: "https://",
   host: System.get_env("S3_HOST")

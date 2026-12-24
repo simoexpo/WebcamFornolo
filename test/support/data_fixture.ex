@@ -29,7 +29,7 @@ defmodule WebcamFornolo.DataFixture do
       description: UUID.uuid1(),
       content_type: "jpg",
       created_at:
-        DateTimeUtil.now() |> Timex.shift(seconds: :rand.uniform(@one_year_in_seconds)) |> DateTime.truncate(:second)
+        DateTimeUtil.now() |> DateTime.add(:rand.uniform(@one_year_in_seconds), :second) |> DateTime.truncate(:second)
     }
   end
 
@@ -52,7 +52,8 @@ defmodule WebcamFornolo.DataFixture do
         rain: 0,
         temperature: 6.7
       },
-      time: Timex.from_unix(1_579_799_339, :second) |> Timex.to_datetime(@timezone)
+      # "time_utc" of the outdoor module in raw_weather_data/0
+      time: DateTime.from_unix!(1_612_018_909) |> DateTime.shift_zone!(@timezone)
     }
   end
 
@@ -75,7 +76,7 @@ defmodule WebcamFornolo.DataFixture do
         "rain" => 0,
         "temperature" => 6.7
       },
-      "time" => "2020-01-23T18:08:59+01:00"
+      "time" => "2021-01-30T16:01:49+01:00"
     }
   end
 

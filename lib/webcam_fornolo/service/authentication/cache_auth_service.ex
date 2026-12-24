@@ -22,7 +22,7 @@ defmodule WebcamFornolo.Service.Authentication.CacheAuthService do
   def authenticate(password)
 
   def authenticate(password) do
-    if(password == admin_password()) do
+    if valid_password?(password, admin_password()) do
       token = UUID.uuid1()
 
       case Cachex.put(cache(), token, :ok, expire: :timer.minutes(@token_expiry_in_minutes)) do
@@ -47,6 +47,15 @@ defmodule WebcamFornolo.Service.Authentication.CacheAuthService do
   @spec cache() :: atom
   defp cache(), do: Application.get_env(:webcam_fornolo, :auth_cache)
 
-  @spec admin_password() :: String.t()
+  # Never true when either side is missing: with no password configured nobody can sign in.
+  # Compared in constant time, so the answer does not leak how much of a guess was right.
+  @spec valid_password?(any(), any()) :: boolean()
+  defp valid_password?(given, expected) when is_binary(given) and is_binary(expected) and expected != "" do
+    Plug.Crypto.secure_compare(given, expected)
+  end
+
+  defp valid_password?(_given, _expected), do: false
+
+  @spec admin_password() :: String.t() | nil
   defp admin_password, do: Application.get_env(:webcam_fornolo, :admin_password)
 end

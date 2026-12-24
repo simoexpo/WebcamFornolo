@@ -1,177 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 
 <head>
-
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="">
-  <meta name="author" content="">
-
-  <title>Webcam Fornolo | Live webcam</title>
-  <link rel="shortcut icon" href="/img/webcamicon.ico" />
-
-  <!-- Bootstrap core CSS -->
-  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Custom fonts for this template -->
-  <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-  <link href='https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic' rel='stylesheet'
-    type='text/css'>
-  <link
-    href='https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800'
-    rel='stylesheet' type='text/css'>
-  <link href="/vendor/lightbox2/css/lightbox.css" rel="stylesheet">
-
-  <!-- Custom styles for this template -->
-  <link href="/css/webcam-fornolo.css" rel="stylesheet">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webcam Fornolo | Webcam e meteo in diretta</title>
+  <meta name="description" content="Webcam in diretta e dati meteo da Fornolo, comune di Bedonia (PR), alta Val Ceno.">
+  <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a1d" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Webcam Fornolo">
+  <meta property="og:description" content="Webcam in diretta e dati meteo da Fornolo, alta Val Ceno.">
+  <meta property="og:image" content="https://webcamfornolo.org/api/webcam/2">
+  <link rel="icon" href="/img/webcamicon.ico">
+  <link rel="stylesheet" href="/css/site.css">
+  <!-- The header is drawn by the script: keep the page hidden until then (3 s at most) so it does not jump. -->
+  <script>document.documentElement.classList.add("booting"); setTimeout(() => document.documentElement.classList.remove("booting"), 3000);</script>
+  <link rel="modulepreload" href="/js/site.js">
+  <link rel="modulepreload" href="/js/i18n.js">
+  <script type="module" src="/js/live.js"></script>
 </head>
 
-<body>
+<body data-page="live" data-title="Fornolo" data-eyebrow="Webcam e meteo in diretta">
 
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
-    <div class="container">
-      <a class="navbar-brand" href="/index.html">webcamfornolo</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
-        aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        Menu
-        <i class="fas fa-bars"></i>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarResponsive">
-        <ul class="navbar-nav ms-auto">
-        </ul>
+  <main class="wrap">
+    <noscript>
+      <p>Questa pagina ha bisogno di JavaScript per mostrare i dati meteo. Le webcam:</p>
+      <p><img src="/api/webcam/2" alt="Webcam Ovest" width="1920" height="1120"></p>
+      <p><img src="/api/webcam/1" alt="Webcam Nord" width="1920" height="1120"></p>
+    </noscript>
+    <dl class="stats" id="stats" hidden></dl>
+    <p class="updated" id="updated">&nbsp;</p>
+
+    <section aria-labelledby="cams-title">
+      <div class="section-head">
+        <h2 id="cams-title" data-i18n="home.cams">Le webcam</h2>
+        <p data-i18n="home.camsNote">Immagini aggiornate ogni 5 minuti.</p>
       </div>
-    </div>
-  </nav>
+      <div class="cams" id="cams"></div>
+    </section>
 
-  <!-- Page Header -->
-  <header class="masthead">
-    <div class="row">
-      <div class="overlay"></div>
-      <picture>
-        <source media="(max-width: 576px)" srcset="/img/snow-bg-small.jpg">
-        <img  class="header-background" src="/img/snow-bg-3840.jpg">
-      </picture>
-      <div class="site-heading">
-          <h1>Località FORNOLO<br>Comune di Bedonia (PR)</h1>
-          <span id="weather-data" class="subheading">&nbsp;</span>
+    <section class="duo">
+      <div class="card">
+        <h2 data-i18n="home.sky">Sole e luna</h2>
+        <div id="sky"></div>
       </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-10 col-md-10 mx-auto">
-        <h2 class="page-title">
-          Webcam Ovest
-        </h2>
-        <div class="page-content">
-          <a href="/api/webcam/2" data-lightbox="webcam-1"
-            data-title="Puntamento Ovest: la piazzetta di Fornolo, sullo sfondo il campanile di Chiesiola">
-            <img class="img-fluid" src="/api/webcam/2" alt="Fornolo">
-          </a>
-          <p>live webcam puntamento Ovest: la piazzetta di Fornolo, sullo sfondo il campanile di Chiesiola</p>
-          <div class="text-center">
-            <button id="reset-webcam-2" type="button" class="btn btn-warning" hidden=true onclick="resetWebcam(2)">Reset</button>
-          </div>
-        </div>
-        <hr>
-        <h2 class="page-title">
-          Webcam Nord
-        </h2>
-        <div class="page-content">
-          <a href="/api/webcam/1" data-lightbox="webcam-2" data-title="Puntamento Nord: valle dell'Anzola">
-            <img class="img-fluid" src="/api/webcam/1" alt="Fornolo">
-          </a>
-          <p>live webcam puntamento Nord: valle dell'Anzola</p>
-          <div class="text-center">
-            <button id="reset-webcam-1" type="button" class="btn btn-warning" hidden=true onclick="resetWebcam(1)">Reset</button>
-          </div>
-        </div>
+      <div class="card">
+        <h2 data-i18n="home.forecast">Prossimi giorni</h2>
+        <ul class="forecast" id="forecast"></ul>
+        <p class="credit" data-i18n-html="home.credit">Previsioni e vento: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <hr>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <p class="post-meta">ATTENZIONE: le immagini sono trasmesse in presa diretta e non costituiscono archivio storico.
-        Le riprese fatte sono ad una distanza tale da non permettere il riconoscimento dei tratti somatici
-        delle persone così come previsto dalla vigente normativa sulla privacy.</p>
-      <div class="row">
-        <div class="col-lg-8 col-md-10 mx-auto">
-          <ul class="list-inline text-center">
-            <li class="list-inline-item">
-              <a href="https://github.com/simoexpo/WebcamFornolo" target="_blank" rel="noopener noreferrer">
-                <span class="fa-stack fa-lg">
-                  <i class="fab fa-github fa-stack-2x"></i>
-                </span>
-              </a>
-            </li>
-          </ul>
-          <p class="copyright text-muted"><em>A nonna Nunzia</em> ❤️<br>Copyright &copy; webcamfornolo.org 2020</p>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Bootstrap core JavaScript -->
-  <script src="/vendor/jquery/jquery.min.js"></script>
-  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-
-  <!-- Custom scripts for this template -->
-  <script src="/js/webcam-fornolo.js"></script>
-
-  <script>
-    function resetWebcam(id) {
-      var button = document.getElementById(`reset-webcam-${id}`);
-      button.disabled = true;
-      button.innerText = "Attendi";
-      $.ajax({
-        url: `/api/webcam/${id}/reset`,
-        type: 'POST',
-        headers: {
-            'authorization': `Bearer ${getToken()}`
-        },
-        processData: false,
-        contentType: false,
-        success: function (response) {
-            alert("Webcam restarted!");
-            location.reload();
-            success();
-        },
-        error: function (response) {
-            alert("Failed to restart webcam");
-            location.reload();
-            error();
-        }
-      });
-    };
-
-    // init page
-    if (isLogged()) {
-      var button1 = document.getElementById("reset-webcam-1");
-      button1.hidden = false;
-      var button2 = document.getElementById("reset-webcam-2");
-      button2.hidden = false;
-    }
-  </script>
-
-  <!-- Lightboxh -->
-  <script src="/vendor/lightbox2/js/lightbox.js"></script>
-
-  <script>
-    lightbox.option({
-      'disableScrolling': true,
-      'fadeDuration': 200,
-      'imageFadeDuration': 200
-    })
-  </script>
+    <p class="notice" data-i18n="home.notice">ATTENZIONE: le immagini sono trasmesse in presa diretta e non costituiscono archivio storico.
+      Le riprese fatte sono ad una distanza tale da non permettere il riconoscimento dei tratti somatici
+      delle persone così come previsto dalla vigente normativa sulla privacy.</p>
+  </main>
 
 </body>
 

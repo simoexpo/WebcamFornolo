@@ -13,7 +13,7 @@ defmodule WebcamFornolo.Application do
     Logger.info("Starting server on port #{port}")
 
     children = [
-      # Start Cowboy web server
+      # Start the web server
       {Bandit, plug: WebcamFornolo.Routes, scheme: :http, ip: {0, 0, 0, 0}, port: port},
       # Start the Ecto repository
       WebcamFornolo.Dal.Db.Repo,

@@ -1,7 +1,7 @@
 import Config
 
 # Print only warnings and errors during test
-config :logger, level: :warn
+config :logger, level: :warning
 
 # Configure your database
 config :webcam_fornolo, WebcamFornolo.Dal.Db.Repo,
@@ -18,7 +18,6 @@ config :webcam_fornolo,
   webcam1_port: "8000",
   webcam2_port: "8000",
   webcam_user: "user"
-
 
 try do
   import_config "test.secret.exs"

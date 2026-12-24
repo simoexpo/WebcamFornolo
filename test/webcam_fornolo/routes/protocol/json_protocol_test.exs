@@ -26,7 +26,7 @@
 #         humidity: 76,
 #         rain: 0
 #       },
-#       time: Timex.from_unix(1_579_799_339, :second) |> Timex.to_datetime(@timezone)
+#       time: DateTime.from_unix!(1_579_799_339) |> DateTime.shift_zone!(@timezone)
 #     }
 
 #     expected_json =

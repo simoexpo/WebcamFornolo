@@ -1,6 +1,5 @@
 defmodule WebcamFornolo.Routes.WebcamRoutes do
   use Plug.Router
-  require Logger
 
   alias WebcamFornolo.Service.Media.WebcamService
   alias WebcamFornolo.Mapper.MediaFileMapper
@@ -44,7 +43,7 @@ defmodule WebcamFornolo.Routes.WebcamRoutes do
     import WebcamFornolo.Routes.Plug.Authentication, only: [validate_token: 2]
 
     plug(:match)
-    plug(:validate_token, builder_opts())
+    plug(:validate_token)
     plug(:dispatch)
 
     post "/webcam/:id" do

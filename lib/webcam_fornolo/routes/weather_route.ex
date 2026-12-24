@@ -12,7 +12,7 @@ defmodule WebcamFornolo.Routes.WeatherRoute do
   get "/weather" do
     weather_provider = get_weather_provider(conn)
 
-    with {:ok, resp} <- weather_provider.get_weather_info,
+    with {:ok, resp} <- weather_provider.get_weather_info(),
          {:ok, json} <- Jason.encode(resp) do
       conn |> put_resp_header("content-type", "application/json") |> send_resp(200, json)
     else

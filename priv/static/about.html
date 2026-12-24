@@ -1,122 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 
 <head>
-
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="">
-  <meta name="author" content="">
-
-  <title>Webcam Fornolo | Live webcam</title>
-  <link rel="shortcut icon" href="/img/webcamicon.ico" />
-
-  <!-- Bootstrap core CSS -->
-  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- Custom fonts for this template -->
-  <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-  <link href='https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic' rel='stylesheet'
-    type='text/css'>
-  <link
-    href='https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800'
-    rel='stylesheet' type='text/css'>
-
-  <!-- Custom styles for this template -->
-  <link href="/css/webcam-fornolo.css" rel="stylesheet">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webcam Fornolo | Il progetto</title>
+  <meta name="description" content="Come funziona Webcam Fornolo.">
+  <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a1d" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/img/webcamicon.ico">
+  <link rel="stylesheet" href="/css/site.css">
+  <!-- The header is drawn by the script: keep the page hidden until then (3 s at most) so it does not jump. -->
+  <script>document.documentElement.classList.add("booting"); setTimeout(() => document.documentElement.classList.remove("booting"), 3000);</script>
+  <link rel="modulepreload" href="/js/site.js">
+  <link rel="modulepreload" href="/js/i18n.js">
+  <script type="module" src="/js/site.js"></script>
 </head>
 
-<body>
+<body data-page="about" data-title="Il progetto" data-eyebrow="Webcam Fornolo">
 
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
-    <div class="container">
-      <a class="navbar-brand" href="/index.html">webcamfornolo</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
-        aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-        Menu
-        <i class="fas fa-bars"></i>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarResponsive">
-        <ul class="navbar-nav ms-auto">
-        </ul>
+  <main class="wrap">
+    <section class="prose">
+      <div class="lead">
+        <p data-i18n="about.lead1">Uno sguardo sempre aperto su Fornolo: due webcam e una stazione meteo per vedere, da ovunque,
+          che tempo fa in paese.</p>
+        <p data-i18n-html="about.lead2">Per segnalazioni o per mandarci una foto, <a href="mailto:webcamfornolo@gmail.com">scrivici</a>.</p>
       </div>
-    </div>
-  </nav>
 
-  <!-- Page Header -->
-  <header class="masthead">
-    <div class="row">
-      <div class="overlay"></div>
-      <picture>
-        <source media="(max-width: 576px)" srcset="/img/snow-bg-small.jpg">
-        <img  class="header-background" src="/img/snow-bg-3840.jpg">
-      </picture>
-      <div class="site-heading">
-          <h1>Località FORNOLO<br>Comune di Bedonia (PR)</h1>
-          <span id="weather-data" class="subheading">&nbsp;</span>
-      </div>
-    </div>
-  </header>
+      <div class="groups">
+        <div>
+          <h2 data-i18n="about.cams">Le webcam</h2>
+          <div class="kit">
+            <div class="card">
+              <div class="qty">2×</div>
+              <h3>Raspberry Pi Zero W</h3>
+              <p data-i18n="about.pi">I piccoli computer che scattano e inviano le immagini.</p>
+            </div>
+            <div class="card">
+              <div class="qty">2×</div>
+              <h3>Logitech C920 HD Pro</h3>
+              <p data-i18n="about.c920">Le webcam puntate a Ovest e a Nord.</p>
+            </div>
+          </div>
+        </div>
 
-  <!-- Main Content -->
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-10 col-md-10 mx-auto">
-        <h2 class="page-title">
-          Our infrastructure:
-        </h2>
-        <div class="page-content">
-          <p class="page-subtitle">Webcam:</p>
-          <p>
-            - 2 x Raspberry Pi Zero W (<a
-              href="https://www.raspberrypi.org/products/raspberry-pi-zero-w/?resellerType=home">link</a>)
-            <br>
-            - 2 x Logitech C920 HD Pro Webcam (<a
-              href="https://www.logitech.com/en-us/products/webcams/c920-pro-hd-webcam.960-000764.html">link</a>)
-          </p>
-          <p class="page-subtitle"> Weather data:</p>
-          <p>
-            - Netatmo Smart Home Weather Station (<a
-              href="https://www.netatmo.com/en-eu/weather/weatherstation">link</a>)
-            <br>
-            - Netatmo Smart Rain Gauge (<a
-              href="https://www.netatmo.com/en-eu/weather/weatherstation/raingauge">link</a>)
-          </p>
+        <div>
+          <h2 data-i18n="about.weather">I dati meteo</h2>
+          <div class="kit">
+            <div class="card">
+              <div class="qty">1×</div>
+              <h3 data-i18n="about.station">Stazione meteo Netatmo</h3>
+              <p data-i18n="about.stationDesc">Temperatura, umidità e pressione.</p>
+            </div>
+            <div class="card">
+              <div class="qty">1×</div>
+              <h3 data-i18n="about.gauge">Pluviometro Netatmo</h3>
+              <p data-i18n="about.gaugeDesc">La pioggia caduta.</p>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <hr>
+      <p data-i18n-html="about.credit">Le previsioni dei prossimi giorni, il vento e gli orari di alba e tramonto arrivano da
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
 
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-8 col-md-10 mx-auto">
-          <ul class="list-inline text-center">
-            <li class="list-inline-item">
-              <a href="https://github.com/simoexpo/WebcamFornolo" target="_blank" rel="noopener noreferrer">
-                <span class="fa-stack fa-lg">
-                  <i class="fab fa-github fa-stack-2x"></i>
-                </span>
-              </a>
-            </li>
-          </ul>
-          <p class="copyright text-muted">Copyright &copy; webcamfornolo.org 2020</p>
-        </div>
+      <div>
+        <h2 data-i18n="about.site">Il sito</h2>
+        <p data-i18n-html="about.code">Il codice è pubblico e si trova su
+          <a href="https://github.com/simoexpo/WebcamFornolo" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
       </div>
-    </div>
-  </footer>
-
-  <!-- Bootstrap core JavaScript -->
-  <script src="/vendor/jquery/jquery.min.js"></script>
-  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-
-  <!-- Custom scripts for this template -->
-  <script src="/js/webcam-fornolo.js"></script>
+    </section>
+  </main>
 
 </body>
 

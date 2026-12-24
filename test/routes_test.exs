@@ -1,6 +1,6 @@
 defmodule WebcamFornolo.RoutesTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Test
 
   alias WebcamFornolo.Routes
 
@@ -39,7 +39,7 @@ defmodule WebcamFornolo.RoutesTest do
   test "GET /css/[resource] should return the static resource" do
     conn =
       :get
-      |> conn("/css/webcam-fornolo.css")
+      |> conn("/css/site.css")
       |> Routes.call(@opts)
 
     assert conn.state == :file
@@ -49,7 +49,7 @@ defmodule WebcamFornolo.RoutesTest do
   test "GET /js/[resource] should return the static resource" do
     conn =
       :get
-      |> conn("/js/webcam-fornolo.js")
+      |> conn("/js/site.js")
       |> Routes.call(@opts)
 
     assert conn.state == :file

@@ -9,6 +9,10 @@ config :logger, :console,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]
 
+# Time zone data (for Europe/Rome) and the HTTP client used to talk to S3
+config :elixir, :time_zone_database, Tz.TimeZoneDatabase
+config :ex_aws, http_client: ExAws.Request.Req
+
 # Cache
 config :webcam_fornolo,
   app_cache: :webcam_fornolo_cache,

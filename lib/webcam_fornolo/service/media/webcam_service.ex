@@ -12,8 +12,6 @@ defmodule WebcamFornolo.Service.Media.WebcamService do
 
   @webcam1_file "01.jpg"
   @webcam2_file "02.jpg"
-  @locale "it"
-  @datetime_format "{WDshort} {0D} {Mshort} {YYYY} {h24}:{m}:{s}"
   @webcam1_left_label "Località Fornolo (PR) - Alta Val Ceno"
   @webcam2_left_label "Località Fornolo (PR) - Alta Val Ceno"
   @webcam_image_remote_path "webcam"
@@ -59,9 +57,11 @@ defmodule WebcamFornolo.Service.Media.WebcamService do
     tmp_dir = System.tmp_dir()
     key_file = Path.join(tmp_dir, "key.pem")
     File.write!(key_file, ssh_key())
+
     with {:ok, port} <- get_webcam_port(id),
          _ <- Logger.info("Trying to reset webcam #{id} with #{webcam_user()}@#{webcam_ip()}:#{port}"),
-         {:ok, conn} <- SSH.connect(webcam_ip(), port: port, user: webcam_user(), identity: key_file, silently_accept_hosts: true),
+         {:ok, conn} <-
+           SSH.connect(webcam_ip(), port: port, user: webcam_user(), identity: key_file, silently_accept_hosts: true),
          {:ok, _result, _resultv} <- SSH.run(conn, "sudo reboot") do
       :ok
     else
@@ -97,7 +97,7 @@ defmodule WebcamFornolo.Service.Media.WebcamService do
         :error -> "N.D"
       end
 
-    now = created_at |> DateTimeUtil.to_local() |> Timex.lformat!(@datetime_format, @locale)
+    now = created_at |> DateTimeUtil.to_local() |> DateTimeUtil.format_it()
     "Temperatura: #{temp} - #{now}"
   end
 

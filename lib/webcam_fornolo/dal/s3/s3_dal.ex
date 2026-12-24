@@ -15,10 +15,15 @@ defmodule WebcamFornolo.Dal.S3.S3Dal do
     Logger.debug("Try to save file on S3 to bucket #{@bucket} and path #{remote_folder}/#{media_details.name}")
     file = File.read!(media_details.path)
     md5 = :crypto.hash(:md5, file) |> Base.encode64()
-    result = S3.put_object(@bucket, "#{remote_folder}/#{media_details.name}", file, content_md5: md5, acl: :public_read)
-    |> ExAws.request
+
+    result =
+      S3.put_object(@bucket, "#{remote_folder}/#{media_details.name}", file, content_md5: md5, acl: :public_read)
+      |> ExAws.request()
+
     case result do
-      {:ok, _} -> :ok
+      {:ok, _} ->
+        :ok
+
       {:error, error} ->
         Logger.error("Failed to save file on S3, caused by: #{inspect(error)}")
         :error
@@ -26,10 +31,14 @@ defmodule WebcamFornolo.Dal.S3.S3Dal do
   end
 
   def delete_file(name, remote_folder) do
-    result = S3.delete_object(@bucket, "#{remote_folder}/#{name}")
-    |> ExAws.request
+    result =
+      S3.delete_object(@bucket, "#{remote_folder}/#{name}")
+      |> ExAws.request()
+
     case result do
-      {:ok, _} -> :ok
+      {:ok, _} ->
+        :ok
+
       {:error, error} ->
         Logger.error("Failed to delete file from S3, caused by: #{inspect(error)}")
         :error

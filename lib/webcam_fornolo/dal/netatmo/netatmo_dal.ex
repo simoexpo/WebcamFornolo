@@ -1,14 +1,11 @@
 defmodule WebcamFornolo.Dal.Netatmo.NetatmoDal do
   # alias ElixAtmo.Model.UserData
   alias ElixAtmo.Model.AppData
-  alias ElixAtmo.Model.TokenScope
   alias ElixAtmo.Model.Token
   alias WebcamFornolo.Util.DateTimeUtil
 
   @cache_key :netatmo_token
   @cache Application.compile_env!(:webcam_fornolo, :app_cache)
-
-  @token_scope [TokenScope.read_station()]
 
   # defp email, do: Application.get_env(:elixatmo, :user_email)
   # defp password, do: Application.get_env(:elixatmo, :user_password)
@@ -46,8 +43,8 @@ defmodule WebcamFornolo.Dal.Netatmo.NetatmoDal do
         end
 
       {:ok, {token, expires_at}} ->
-        case Timex.compare(expires_at, Timex.now()) do
-          1 ->
+        case DateTime.compare(expires_at, DateTimeUtil.now()) do
+          :gt ->
             {:ok, token.access_token}
 
           _ ->
@@ -63,7 +60,7 @@ defmodule WebcamFornolo.Dal.Netatmo.NetatmoDal do
 
   @spec save(Token.t()) :: :error | {:ok, Token.t()}
   defp save(token) do
-    expires_at = DateTimeUtil.now() |> Timex.shift(seconds: token.expires_in)
+    expires_at = DateTimeUtil.now() |> DateTime.add(token.expires_in, :second)
 
     case Cachex.put(@cache, @cache_key, {token, expires_at}) do
       {:ok, _} -> {:ok, token}
