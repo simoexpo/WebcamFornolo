@@ -247,8 +247,6 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 .prose a { color: var(--accent); }
 
 .kit { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.kit a { display: block; text-decoration: none; color: var(--ink); }
-.kit a:hover { outline: 2px solid var(--accent); }
 .kit .qty { font-family: var(--serif); font-size: 2rem; color: var(--accent); line-height: 1; }
 .kit h3 { font-size: 1.1rem; margin: .4rem 0 .2rem; }
 .kit p { color: var(--muted); font-size: .9rem; }
