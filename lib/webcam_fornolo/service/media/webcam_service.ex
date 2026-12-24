@@ -57,9 +57,11 @@ defmodule WebcamFornolo.Service.Media.WebcamService do
     tmp_dir = System.tmp_dir()
     key_file = Path.join(tmp_dir, "key.pem")
     File.write!(key_file, ssh_key())
+
     with {:ok, port} <- get_webcam_port(id),
          _ <- Logger.info("Trying to reset webcam #{id} with #{webcam_user()}@#{webcam_ip()}:#{port}"),
-         {:ok, conn} <- SSH.connect(webcam_ip(), port: port, user: webcam_user(), identity: key_file, silently_accept_hosts: true),
+         {:ok, conn} <-
+           SSH.connect(webcam_ip(), port: port, user: webcam_user(), identity: key_file, silently_accept_hosts: true),
          {:ok, _result, _resultv} <- SSH.run(conn, "sudo reboot") do
       :ok
     else

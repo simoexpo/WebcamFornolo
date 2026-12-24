@@ -1,5 +1,5 @@
 // Home page: the two webcams, the station readings, sun & moon, forecast.
-import { $, el, fmt, fmtTime, ICONS, PLACE, authHeaders, describe, getForecast, getStation, isLogged, openLightbox } from "/js/site.js";
+import { $, authFetch, el, fmt, fmtWhen, ICONS, PLACE, describe, getForecast, getStation, isLogged, openLightbox } from "/js/site.js";
 import { locale, t } from "/js/i18n.js";
 
 const REFRESH_MS = 60_000;
@@ -20,12 +20,23 @@ function renderCam(cam) {
     el("span", { class: "badge", html: "<i></i>LIVE" }),
   );
 
+  let latest = 0;
   const load = () => {
+    const request = ++latest; // a slower, older request must not overwrite a newer frame
     view.classList.add("loading");
     // Swap only once the new frame has arrived, so the old one stays visible meanwhile.
     const next = new Image();
-    next.onload = () => { img.src = next.src; view.classList.remove("loading", "failed"); };
-    next.onerror = () => { view.classList.remove("loading"); if (!img.src) view.classList.add("failed"); };
+    next.onload = () => {
+      if (request !== latest) return;
+      img.src = next.src;
+      view.classList.remove("loading", "failed", "stale");
+    };
+    next.onerror = () => {
+      if (request !== latest) return;
+      view.classList.remove("loading");
+      // No frame at all: say so. An old frame still showing: drop the LIVE badge.
+      view.classList.add(img.src ? "stale" : "failed");
+    };
     next.src = camSrc(cam.id);
   };
 
@@ -44,7 +55,7 @@ function renderCam(cam) {
       if (!confirm(t("cam.restartConfirm", cam.name))) return;
       reset.disabled = true;
       reset.textContent = t("wait");
-      const res = await fetch(`/api/webcam/${cam.id}/reset`, { method: "POST", headers: authHeaders() }).catch(() => null);
+      const res = await authFetch(`/api/webcam/${cam.id}/reset`, { method: "POST" });
       alert(res?.ok ? t("cam.restarted") : t("cam.restartFailed"));
       reset.disabled = false;
       reset.textContent = t("cam.restart");
@@ -84,29 +95,29 @@ function stat(icon, label, value, unit, sub) {
 }
 
 async function renderStats() {
-  const [station, forecast] = await Promise.all([getStation(), getForecast()]);
+  // Our own readings first: they must not wait for the wind, which comes from elsewhere.
+  const station = await getStation();
   const out = station?.outdoor_weather_data;
-  if (!out) {
+  if (typeof out?.temperature !== "number") {
     $("#updated").textContent = t("stat.unreachable");
     return;
   }
-  const wind = forecast?.current;
-  const items = [
+  $("#stats").replaceChildren(
     stat("temp", t("stat.temp"), fmt(out.temperature, 1), "°C",
       out.min_temp != null ? `<span class="range"><span>min ${fmt(out.min_temp, 1)}°</span><span>max ${fmt(out.max_temp, 1)}°</span></span>` : ""),
     stat("drop", t("stat.humidity"), fmt(out.humidity), "%"),
     stat("dew", t("stat.dew"), fmt(dewPoint(out.temperature, out.humidity), 1), "°C"),
     stat("rain", t("stat.rain"), fmt(out.rain, 1), out.rain == null ? "" : "mm", out.rain == null ? t("stat.noGauge") : ""),
     stat("gauge", t("stat.pressure"), fmt(station.indoor_weather_data?.pressure), "hPa"),
-  ];
-  if (wind) {
-    items.push(stat("wind", t("stat.wind"), fmt(wind.wind_speed_10m), "km/h",
-      t("stat.windSub", t("compass")[Math.round(wind.wind_direction_10m / 45) % 8], fmt(wind.wind_gusts_10m))));
-  }
-  $("#stats").replaceChildren(...items);
+  );
   $("#stats").hidden = false;
-  $("#updated").textContent =
-    t("stat.updated", fmtTime(station.time)) + (wind ? ` ${t("stat.estimates")}` : "");
+  $("#updated").textContent = t("stat.updated", fmtWhen(station.time));
+
+  const wind = (await getForecast())?.current;
+  if (typeof wind?.wind_speed_10m !== "number") return;
+  const from = typeof wind.wind_direction_10m === "number" ? t("compass")[Math.round(wind.wind_direction_10m / 45) % 8] : null;
+  $("#stats").append(stat("wind", t("stat.wind"), fmt(wind.wind_speed_10m), "km/h", t("stat.windSub", from, fmt(wind.wind_gusts_10m))));
+  $("#updated").textContent += ` ${t("stat.estimates")}`;
 }
 
 // ---------- sun & moon ----------

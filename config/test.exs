@@ -19,7 +19,6 @@ config :webcam_fornolo,
   webcam2_port: "8000",
   webcam_user: "user"
 
-
 try do
   import_config "test.secret.exs"
 rescue

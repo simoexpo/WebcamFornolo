@@ -13,12 +13,21 @@
   <meta property="og:image" content="https://webcamfornolo.org/api/webcam/2">
   <link rel="icon" href="/img/webcamicon.ico">
   <link rel="stylesheet" href="/css/site.css">
+  <!-- The header is drawn by the script: keep the page hidden until then (3 s at most) so it does not jump. -->
+  <script>document.documentElement.classList.add("booting"); setTimeout(() => document.documentElement.classList.remove("booting"), 3000);</script>
+  <link rel="modulepreload" href="/js/site.js">
+  <link rel="modulepreload" href="/js/i18n.js">
   <script type="module" src="/js/live.js"></script>
 </head>
 
 <body data-page="live" data-title="Fornolo" data-eyebrow="Webcam e meteo in diretta">
 
   <main class="wrap">
+    <noscript>
+      <p>Questa pagina ha bisogno di JavaScript per mostrare i dati meteo. Le webcam:</p>
+      <p><img src="/api/webcam/2" alt="Webcam Ovest" width="1920" height="1120"></p>
+      <p><img src="/api/webcam/1" alt="Webcam Nord" width="1920" height="1120"></p>
+    </noscript>
     <dl class="stats" id="stats" hidden></dl>
     <p class="updated" id="updated">&nbsp;</p>
 

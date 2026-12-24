@@ -47,7 +47,7 @@ defmodule WebcamFornolo.Routes do
       at: "/",
       from: :webcam_fornolo,
       gzip: false,
-      only: ~w(css img js robots.txt)
+      only: ~w(css img js)
     )
 
     plug(Plug.RequestId)

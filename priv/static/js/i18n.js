@@ -6,29 +6,53 @@
 //
 // To add a language: add it to LANGUAGES, then add its block to PAGE_TEXT and MESSAGES.
 
-export const LANGUAGES = { it: "it-IT", en: "en-GB", fr: "fr-FR" };
+export const LANGUAGES = {
+  it: { locale: "it-IT", name: "Italiano" },
+  en: { locale: "en-GB", name: "English" },
+  fr: { locale: "fr-FR", name: "Français" },
+};
 const DEFAULT = "it";
 const STORAGE_KEY = "lang";
 
+// localStorage throws when the browser blocks site data; the site must still work then.
+export const storage = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* not remembered */ } },
+  remove(key) { try { localStorage.removeItem(key); } catch { /* nothing to remove */ } },
+};
+
+const supported = (code) => Object.keys(LANGUAGES).includes(code);
+
 function detect() {
-  // A link can force a language: /index.html?lang=fr
-  const asked = new URLSearchParams(location.search).get("lang");
-  if (asked in LANGUAGES) localStorage.setItem(STORAGE_KEY, asked);
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved in LANGUAGES) return saved;
+  // A link can force a language: /index.html?lang=fr. The parameter is then dropped from the
+  // address, so that it does not override a later choice made with the switch.
+  const url = new URL(location.href);
+  const asked = url.searchParams.get("lang");
+  if (asked != null) {
+    url.searchParams.delete("lang");
+    history.replaceState(null, "", url);
+    if (supported(asked)) {
+      storage.set(STORAGE_KEY, asked);
+      return asked;
+    }
+  }
+  const saved = storage.get(STORAGE_KEY);
+  if (supported(saved)) return saved;
   for (const tag of navigator.languages ?? [navigator.language]) {
     const code = tag?.slice(0, 2).toLowerCase();
-    if (code in LANGUAGES) return code;
+    if (supported(code)) return code;
   }
   return DEFAULT;
 }
 
 export const lang = detect();
-export const locale = LANGUAGES[lang];
+export const locale = LANGUAGES[lang].locale;
 
 export function setLang(code) {
-  localStorage.setItem(STORAGE_KEY, code);
-  location.reload();
+  storage.set(STORAGE_KEY, code);
+  // Without storage the choice travels in the address instead.
+  if (storage.get(STORAGE_KEY) === code) location.reload();
+  else location.search = `?lang=${code}`;
 }
 
 const OPEN_METEO = `<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>`;
@@ -46,7 +70,7 @@ const PAGE_TEXT = {
     "home.cams": "The webcams",
     "home.camsNote": "Images updated every 5 minutes.",
     "home.sky": "Sun and moon",
-    "home.forecast": "Next days",
+    "home.forecast": "Next few days",
     "home.credit": `Forecast and wind: ${OPEN_METEO}.`,
     "home.notice":
       "PLEASE NOTE: the images are broadcast live and are not kept as a historical archive. They are taken from " +
@@ -61,13 +85,13 @@ const PAGE_TEXT = {
     "about.stationDesc": "Temperature, humidity and pressure.",
     "about.gauge": "Netatmo rain gauge",
     "about.gaugeDesc": "Rainfall.",
-    "about.credit": `The forecast for the next days, the wind and the sunrise and sunset times come from ${OPEN_METEO}.`,
+    "about.credit": `The forecast for the next few days, the wind and the sunrise and sunset times come from ${OPEN_METEO}.`,
     "about.site": "The website",
     "about.code": `The code is public and available on ${GITHUB}.`,
+    "login.password": "Password",
     "login.submit": "Sign in",
     "upload.add": "+ Add a file",
     "upload.remove": "− Remove the last one",
-    "upload.submit": "Upload",
   },
   fr: {
     "title.gallery": "Galerie",
@@ -93,26 +117,25 @@ const PAGE_TEXT = {
     "about.station": "Station météo Netatmo",
     "about.stationDesc": "Température, humidité et pression.",
     "about.gauge": "Pluviomètre Netatmo",
-    "about.gaugeDesc": "La pluie tombée.",
+    "about.gaugeDesc": "Précipitations.",
     "about.credit": `Les prévisions des prochains jours, le vent et les heures de lever et de coucher du soleil proviennent d'${OPEN_METEO}.`,
     "about.site": "Le site",
     "about.code": `Le code est public et disponible sur ${GITHUB}.`,
+    "login.password": "Mot de passe",
     "login.submit": "Se connecter",
     "upload.add": "+ Ajouter un fichier",
     "upload.remove": "− Retirer le dernier",
-    "upload.submit": "Envoyer",
   },
 };
 
 // Text produced by the scripts. Entries are strings, arrays, or functions for sentences with values in them.
 const MESSAGES = {
   it: {
-    "title.live": "Fornolo",
     "nav.live": "Live", "nav.gallery": "Galleria", "nav.upload": "Carica foto", "nav.about": "Il progetto",
     "nav.login": "Accedi", "nav.logout": "Esci", "nav.main": "Principale", "nav.menu": "Menu", "nav.language": "Lingua",
     place: "Comune di Bedonia (PR) · Alta Val Ceno",
     "footer.code": "Codice su GitHub",
-    "lb.prev": "Precedente", "lb.next": "Successiva", "lb.close": "Chiudi",
+    "lb.label": "Foto a schermo intero", "lb.prev": "Precedente", "lb.next": "Successiva", "lb.close": "Chiudi",
     wait: "Attendi…",
 
     "sky.clear": "Sereno", "sky.mostlyClear": "Poco nuvoloso", "sky.partly": "Parzialmente nuvoloso", "sky.overcast": "Coperto",
@@ -130,9 +153,9 @@ const MESSAGES = {
 
     "stat.temp": "Temperatura", "stat.humidity": "Umidità", "stat.dew": "Punto di rugiada", "stat.rain": "Pioggia",
     "stat.pressure": "Pressione", "stat.wind": "Vento", "stat.noGauge": "pluviometro non disponibile",
-    "stat.windSub": (dir, gusts) => `da ${dir} · raffiche ${gusts} · stimato`,
+    "stat.windSub": (dir, gusts) => `${dir ? `da ${dir} · ` : ""}raffiche ${gusts} km/h · stimato`,
     compass: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
-    "stat.updated": (time) => `Dati della nostra stazione meteo a Fornolo, aggiornati alle ${time}.`,
+    "stat.updated": (when) => `Dati della nostra stazione meteo a Fornolo. Ultimo aggiornamento: ${when}.`,
     "stat.estimates": "Cielo e vento sono stime di Open-Meteo, non misure della stazione.",
     "stat.unreachable": "Stazione meteo non raggiungibile in questo momento.",
 
@@ -144,7 +167,7 @@ const MESSAGES = {
     "fc.tomorrow": "Domani", "fc.snow": (cm) => `${cm} cm neve`, "fc.unavailable": "Previsioni non disponibili in questo momento.",
 
     "gal.loading": "Caricamento…", "gal.end": "Fine delle foto.", "gal.empty": "Ancora nessuna foto.",
-    "gal.error": "Non riesco a caricare le foto. Riprova più tardi.", "gal.open": "Apri foto",
+    "gal.error": "Non riesco a caricare le foto.", "gal.retry": "Riprova", "gal.open": "Apri foto",
     "gal.delete": "Elimina", "gal.deleteConfirm": "Eliminare questo file?", "gal.deleteFailed": "Eliminazione non riuscita.",
 
     "login.ok": "Accesso effettuato.", "login.bad": "Password non valida.",
@@ -155,12 +178,11 @@ const MESSAGES = {
   },
 
   en: {
-    "title.live": "Fornolo",
     "nav.live": "Live", "nav.gallery": "Gallery", "nav.upload": "Upload photos", "nav.about": "The project",
     "nav.login": "Sign in", "nav.logout": "Sign out", "nav.main": "Main", "nav.menu": "Menu", "nav.language": "Language",
     place: "Bedonia, province of Parma · Alta Val Ceno",
     "footer.code": "Code on GitHub",
-    "lb.prev": "Previous", "lb.next": "Next", "lb.close": "Close",
+    "lb.label": "Full-screen photo", "lb.prev": "Previous", "lb.next": "Next", "lb.close": "Close",
     wait: "Please wait…",
 
     "sky.clear": "Clear", "sky.mostlyClear": "Mostly clear", "sky.partly": "Partly cloudy", "sky.overcast": "Overcast",
@@ -178,9 +200,9 @@ const MESSAGES = {
 
     "stat.temp": "Temperature", "stat.humidity": "Humidity", "stat.dew": "Dew point", "stat.rain": "Rain",
     "stat.pressure": "Pressure", "stat.wind": "Wind", "stat.noGauge": "rain gauge not available",
-    "stat.windSub": (dir, gusts) => `from ${dir} · gusts ${gusts} · estimated`,
+    "stat.windSub": (dir, gusts) => `${dir ? `from ${dir} · ` : ""}gusts ${gusts} km/h · estimated`,
     compass: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
-    "stat.updated": (time) => `Data from our weather station in Fornolo, updated at ${time}.`,
+    "stat.updated": (when) => `Data from our weather station in Fornolo. Last updated: ${when}.`,
     "stat.estimates": "Sky and wind are Open-Meteo estimates, not station measurements.",
     "stat.unreachable": "The weather station cannot be reached right now.",
 
@@ -192,7 +214,7 @@ const MESSAGES = {
     "fc.tomorrow": "Tomorrow", "fc.snow": (cm) => `${cm} cm snow`, "fc.unavailable": "The forecast is not available right now.",
 
     "gal.loading": "Loading…", "gal.end": "No more photos.", "gal.empty": "No photos yet.",
-    "gal.error": "The photos could not be loaded. Please try again later.", "gal.open": "Open photo",
+    "gal.error": "The photos could not be loaded.", "gal.retry": "Try again", "gal.open": "Open photo",
     "gal.delete": "Delete", "gal.deleteConfirm": "Delete this file?", "gal.deleteFailed": "Could not delete the file.",
 
     "login.ok": "Signed in.", "login.bad": "Wrong password.",
@@ -203,16 +225,15 @@ const MESSAGES = {
   },
 
   fr: {
-    "title.live": "Fornolo",
-    "nav.live": "Direct", "nav.gallery": "Galerie", "nav.upload": "Ajouter des photos", "nav.about": "Le projet",
+    "nav.live": "En direct", "nav.gallery": "Galerie", "nav.upload": "Ajouter des photos", "nav.about": "Le projet",
     "nav.login": "Connexion", "nav.logout": "Déconnexion", "nav.main": "Principal", "nav.menu": "Menu", "nav.language": "Langue",
     place: "Bedonia, province de Parme · Alta Val Ceno",
     "footer.code": "Code sur GitHub",
-    "lb.prev": "Précédente", "lb.next": "Suivante", "lb.close": "Fermer",
+    "lb.label": "Photo en plein écran", "lb.prev": "Précédente", "lb.next": "Suivante", "lb.close": "Fermer",
     wait: "Patientez…",
 
     "sky.clear": "Dégagé", "sky.mostlyClear": "Peu nuageux", "sky.partly": "Partiellement nuageux", "sky.overcast": "Couvert",
-    "sky.fog": "Brouillard", "sky.rimeFog": "Brouillard givrant", "sky.drizzle": "Bruine", "sky.denseDrizzle": "Bruine dense",
+    "sky.fog": "Brouillard", "sky.rimeFog": "Brouillard givrant", "sky.drizzle": "Bruine", "sky.denseDrizzle": "Bruine forte",
     "sky.freezingDrizzle": "Bruine verglaçante", "sky.lightRain": "Pluie faible", "sky.rain": "Pluie", "sky.heavyRain": "Pluie forte",
     "sky.freezingRain": "Pluie verglaçante", "sky.lightSnow": "Neige faible", "sky.snow": "Neige", "sky.heavySnow": "Neige forte",
     "sky.snowGrains": "Neige en grains", "sky.showers": "Averses", "sky.heavyShowers": "Fortes averses", "sky.snowShowers": "Averses de neige",
@@ -226,9 +247,9 @@ const MESSAGES = {
 
     "stat.temp": "Température", "stat.humidity": "Humidité", "stat.dew": "Point de rosée", "stat.rain": "Pluie",
     "stat.pressure": "Pression", "stat.wind": "Vent", "stat.noGauge": "pluviomètre non disponible",
-    "stat.windSub": (dir, gusts) => `de ${dir} · rafales ${gusts} · estimé`,
+    "stat.windSub": (dir, gusts) => `${dir ? `de ${dir} · ` : ""}rafales ${gusts} km/h · estimé`,
     compass: ["N", "NE", "E", "SE", "S", "SO", "O", "NO"],
-    "stat.updated": (time) => `Données de notre station météo à Fornolo, mises à jour à ${time}.`,
+    "stat.updated": (when) => `Données de notre station météo à Fornolo. Dernière mise à jour : ${when}.`,
     "stat.estimates": "Le ciel et le vent sont des estimations d'Open-Meteo, pas des mesures de la station.",
     "stat.unreachable": "La station météo est injoignable pour le moment.",
 
@@ -240,7 +261,7 @@ const MESSAGES = {
     "fc.tomorrow": "Demain", "fc.snow": (cm) => `${cm} cm de neige`, "fc.unavailable": "Les prévisions ne sont pas disponibles pour le moment.",
 
     "gal.loading": "Chargement…", "gal.end": "Fin des photos.", "gal.empty": "Pas encore de photos.",
-    "gal.error": "Impossible de charger les photos. Réessayez plus tard.", "gal.open": "Ouvrir la photo",
+    "gal.error": "Impossible de charger les photos.", "gal.retry": "Réessayer", "gal.open": "Ouvrir la photo",
     "gal.delete": "Supprimer", "gal.deleteConfirm": "Supprimer ce fichier ?", "gal.deleteFailed": "La suppression a échoué.",
 
     "login.ok": "Connexion réussie.", "login.bad": "Mot de passe incorrect.",

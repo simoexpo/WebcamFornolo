@@ -1,10 +1,9 @@
 // Shared shell for every page: top bar, hero, footer, auth, weather, lightbox.
 // Plain ES modules, no dependencies, no build step.
 
-import { LANGUAGES, lang, locale, pageText, setLang, t, translatePage } from "/js/i18n.js";
+import { LANGUAGES, lang, locale, pageText, setLang, storage, t, translatePage } from "/js/i18n.js";
 
 export const PLACE = {
-  name: "Fornolo",
   // Used for sun times, wind and the forecast.
   latitude: 44.521571,
   longitude: 9.559876,
@@ -58,34 +57,63 @@ export const ICONS = {
   storm: svg(`${CLOUD_HIGH}<path d="M12.500 16l-2.500 3.500h3.500L11 23"/>`),
 };
 
-const fmt = (value, digits = 0) =>
-  value == null || Number.isNaN(value)
-    ? "—"
-    : value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "negative" });
+// Formats a number for display. Anything that is not a number becomes a dash: the result is
+// placed in the page as HTML, so text coming from an API must never pass through.
+export function fmt(value, digits = 0) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  const options = { minimumFractionDigits: digits, maximumFractionDigits: digits };
+  try {
+    return value.toLocaleString(locale, { ...options, signDisplay: "negative" }); // no "-0"
+  } catch {
+    return value.toLocaleString(locale, options); // Safari before 15.4
+  }
+}
 
-export const fmtTime = (date) =>
-  new Date(date).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: PLACE.timezone });
+// Time in Fornolo, with the day in front when it is not today.
+export function fmtWhen(date) {
+  const when = new Date(date);
+  if (Number.isNaN(when.getTime())) return "—";
+  const day = (d) => d.toLocaleDateString("en-CA", { timeZone: PLACE.timezone });
+  const time = { hour: "2-digit", minute: "2-digit", timeZone: PLACE.timezone };
+  return day(when) === day(new Date())
+    ? when.toLocaleTimeString(locale, time)
+    : when.toLocaleString(locale, { day: "numeric", month: "short", ...time });
+}
+
+// Gives up on a request that hangs. Undefined (no limit) on browsers without AbortSignal.timeout.
+const timeout = (ms) => AbortSignal.timeout?.(ms);
 
 // ---------- auth (admin only) ----------
 
 const TOKEN_KEY = "token";
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
+const getToken = () => storage.get(TOKEN_KEY);
+// Only says that a token is stored: the server decides whether it is still valid (see authFetch).
 export const isLogged = () => getToken() != null;
-export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
-export const authHeaders = () => ({ authorization: `Bearer ${getToken()}` });
+const authHeaders = () => ({ authorization: `Bearer ${getToken()}` });
+
+// A request as the admin. Returns the response, or null when the network fails. Tokens expire
+// after an hour and at every restart of the server: when one is refused, sign in again.
+export async function authFetch(url, options = {}) {
+  const res = await fetch(url, { ...options, headers: { ...options.headers, ...authHeaders() } }).catch(() => null);
+  if (res?.status === 401) {
+    storage.remove(TOKEN_KEY);
+    location.href = "/login.html";
+  }
+  return res;
+}
 
 export async function login(password) {
   const body = new FormData();
   body.append("password", password);
   const res = await fetch("/api/login", { method: "POST", body });
   if (!res.ok) return false;
-  localStorage.setItem(TOKEN_KEY, (await res.json()).token);
+  storage.set(TOKEN_KEY, (await res.json()).token);
   return true;
 }
 
 async function logout() {
   await fetch("/api/logout", { method: "POST", headers: authHeaders() }).catch(() => {});
-  clearToken();
+  storage.remove(TOKEN_KEY);
   location.href = "/index.html";
 }
 
@@ -113,8 +141,10 @@ function renderTopbar(current) {
   // Language switch: the current one is marked, the others reload the page in that language.
   nav.append(el("div", { class: "lang", role: "group", "aria-label": t("nav.language") },
     ...Object.keys(LANGUAGES).map((code) =>
-      el("button", { type: "button", lang: code, "aria-pressed": String(code === lang), onclick: () => code !== lang && setLang(code) },
-        code.toUpperCase())),
+      el("button", {
+        type: "button", lang: code, title: LANGUAGES[code].name, "aria-label": LANGUAGES[code].name,
+        "aria-pressed": String(code === lang), onclick: () => code !== lang && setLang(code),
+      }, code.toUpperCase())),
   ));
 
   const toggle = el("button", {
@@ -137,14 +167,14 @@ function heroImage() {
   const month = new Date().getMonth();
   const winter = month === 11 || month <= 2;
   const img = el("img", { class: "hero-bg", alt: "", fetchpriority: "high" });
-  if (winter) {
-    img.src = "/img/snow-bg-3840.jpg";
-    img.srcset = "/img/snow-bg-small.jpg 1280w, /img/snow-bg-3840.jpg 3840w";
-    img.sizes = "100vw";
-  } else {
+  if (!winter) {
     img.src = "/img/fornolo-bg.jpg";
+    return img;
   }
-  return img;
+  // Two different crops, chosen by layout and not by pixel density: the wide panorama on
+  // large screens, a closer view of the village (and a lighter file) on phones and tablets.
+  img.src = "/img/snow-bg-small.jpg";
+  return el("picture", {}, el("source", { media: "(min-width: 1000px)", srcset: "/img/snow-bg-3840.jpg" }), img);
 }
 
 function renderHero({ title, eyebrow }) {
@@ -199,7 +229,7 @@ export function describe(code, isDay = true) {
 // Our own station (Netatmo), through the site's API.
 let stationPromise;
 export function getStation() {
-  stationPromise ??= fetch("/api/weather").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  stationPromise ??= fetch("/api/weather", { signal: timeout(15_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   return stationPromise;
 }
 
@@ -214,27 +244,28 @@ export function getForecast() {
     current: "weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,sunrise,sunset",
   });
-  forecastPromise ??= fetch(`https://api.open-meteo.com/v1/forecast?${query}`)
+  forecastPromise ??= fetch(`https://api.open-meteo.com/v1/forecast?${query}`, { signal: timeout(10_000) })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
   return forecastPromise;
 }
 
 async function fillHeroWeather() {
-  const [station, forecast] = await Promise.all([getStation(), getForecast()]);
-  const outdoor = station?.outdoor_weather_data;
-  if (outdoor?.temperature == null) return;
+  // Our own reading first: it must not wait for the sky condition, which comes from elsewhere.
+  const outdoor = (await getStation())?.outdoor_weather_data;
+  if (typeof outdoor?.temperature !== "number") return;
 
   $("#now-temp").innerHTML = `${fmt(outdoor.temperature, 1)}<sup>°C</sup>`;
-  const lines = [];
-  if (forecast?.current) {
-    const sky = describe(forecast.current.weather_code, forecast.current.is_day === 1);
-    $("#now-icon").innerHTML = sky.icon;
-    lines.push(`<strong>${sky.text}</strong>`);
+  if (outdoor.min_temp != null) {
+    $("#now-meta").innerHTML = `<span class="range"><span>min ${fmt(outdoor.min_temp, 1)}°</span><span>max ${fmt(outdoor.max_temp, 1)}°</span></span>`;
   }
-  if (outdoor.min_temp != null) lines.push(`<span class="range"><span>min ${fmt(outdoor.min_temp, 1)}°</span><span>max ${fmt(outdoor.max_temp, 1)}°</span></span>`);
-  $("#now-meta").innerHTML = lines.join("");
   $("#now").hidden = false;
+
+  const current = (await getForecast())?.current;
+  if (!current) return;
+  const sky = describe(current.weather_code, current.is_day === 1);
+  $("#now-icon").innerHTML = sky.icon;
+  $("#now-meta").prepend(el("strong", {}, sky.text));
 }
 
 // ---------- lightbox ----------
@@ -247,7 +278,7 @@ function ensureLightbox() {
   const prev = el("button", { class: "lb-btn lb-prev", type: "button", "aria-label": t("lb.prev"), html: ICONS.prev });
   const next = el("button", { class: "lb-btn lb-next", type: "button", "aria-label": t("lb.next"), html: ICONS.next });
   const close = el("button", { class: "lb-btn lb-close", type: "button", "aria-label": t("lb.close"), html: ICONS.close });
-  const dialog = el("dialog", { class: "lightbox" }, el("div", { class: "lb-stage" }, img), caption, prev, next, close);
+  const dialog = el("dialog", { class: "lightbox", "aria-label": t("lb.label") }, el("div", { class: "lb-stage" }, img), caption, prev, next, close);
   document.body.append(dialog);
 
   const state = { items: [], index: 0 };
@@ -300,11 +331,11 @@ export function openLightbox(items, index = 0) {
 translatePage();
 const { page } = document.body.dataset;
 // The Italian title and eyebrow are in the page; other languages come from the dictionaries.
-const title = pageText(`title.${page}`) ?? (page === "live" ? t("title.live") : document.body.dataset.title);
+const title = pageText(`title.${page}`) ?? document.body.dataset.title;
 const eyebrow = pageText(`eyebrow.${page}`) ?? document.body.dataset.eyebrow;
 document.title = `Webcam Fornolo | ${page === "live" ? eyebrow : title}`;
 document.body.prepend(renderTopbar(page), renderHero({ title, eyebrow }));
 document.body.append(renderFooter());
 fillHeroWeather();
-
-export { fmt };
+// The page was kept hidden until its header was in place (see the script in each page's head).
+document.documentElement.classList.remove("booting");

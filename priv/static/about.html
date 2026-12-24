@@ -10,6 +10,10 @@
   <meta name="theme-color" content="#0f1a1d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/img/webcamicon.ico">
   <link rel="stylesheet" href="/css/site.css">
+  <!-- The header is drawn by the script: keep the page hidden until then (3 s at most) so it does not jump. -->
+  <script>document.documentElement.classList.add("booting"); setTimeout(() => document.documentElement.classList.remove("booting"), 3000);</script>
+  <link rel="modulepreload" href="/js/site.js">
+  <link rel="modulepreload" href="/js/i18n.js">
   <script type="module" src="/js/site.js"></script>
 </head>
 

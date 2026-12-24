@@ -10,13 +10,17 @@
   <meta name="theme-color" content="#0f1a1d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/img/webcamicon.ico">
   <link rel="stylesheet" href="/css/site.css">
+  <!-- The header is drawn by the script: keep the page hidden until then (3 s at most) so it does not jump. -->
+  <script>document.documentElement.classList.add("booting"); setTimeout(() => document.documentElement.classList.remove("booting"), 3000);</script>
+  <link rel="modulepreload" href="/js/site.js">
+  <link rel="modulepreload" href="/js/i18n.js">
   <script type="module" src="/js/gallery.js"></script>
 </head>
 
 <body data-page="gallery" data-title="Galleria" data-eyebrow="Webcam Fornolo">
 
   <main class="wrap">
-    <section aria-label="Foto">
+    <section>
       <div class="gallery" id="gallery"></div>
       <p class="gallery-status" id="gallery-status" aria-live="polite"></p>
     </section>

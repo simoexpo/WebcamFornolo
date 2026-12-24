@@ -10,7 +10,7 @@
   --accent: #2b6cb0;        /* alpine blue, like the band on the webcam frames */
   --accent-ink: #ffffff;
   --pine: #1f4a4f;
-  --ok: #2e8b57;
+  --ok: #1f6f43;
   --danger: #b3261e;
   --shadow: 0 1px 2px rgb(23 40 45 / 0.06), 0 8px 24px rgb(23 40 45 / 0.08);
   --radius: 14px;
@@ -35,7 +35,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; }
+/* Hidden until the script has drawn the header; never when scripts are off. */
+html.booting body { visibility: hidden; }
 
 body {
   margin: 0;
@@ -54,7 +56,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; mar
 [hidden] { display: none !important; }
 
 .wrap { width: min(var(--wrap), 100% - 2rem); margin-inline: auto; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
@@ -62,6 +63,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; mar
 
 .topbar {
   position: sticky; top: 0; z-index: 20;
+  background: var(--paper); /* for browsers without color-mix */
   background: color-mix(in srgb, var(--paper) 86%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
@@ -71,7 +73,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; mar
 .topbar .wrap { display: flex; align-items: center; gap: 1rem; min-height: 60px; }
 
 .brand {
-  display: flex; align-items: center; gap: .55rem;
   font-family: var(--serif); font-size: 1.2rem; font-weight: 600;
   text-decoration: none; margin-right: auto; white-space: nowrap;
 }
@@ -180,6 +181,9 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
   color: #cfd8d8; font-size: .95rem;
 }
 .cam-view.failed img { visibility: hidden; }
+.cam-view.stale .badge { display: none; }
+/* Inside the card, which clips anything drawn outside it. */
+.cam-view:focus-visible { outline-offset: -3px; }
 
 .badge {
   position: absolute; top: .75rem; left: .75rem;
@@ -190,7 +194,7 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 }
 .badge i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d4d; animation: pulse 2s infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .badge i { animation: none; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .badge i { animation: none; } }
 
 .cam figcaption { display: flex; align-items: center; gap: 1rem; padding: .9rem 1.1rem 1rem; }
 .cam-text { margin-right: auto; }
@@ -201,11 +205,10 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 .icon-btn {
   display: grid; place-items: center; width: 40px; height: 40px;
   border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-  cursor: pointer; text-decoration: none;
+  cursor: pointer;
 }
 .icon-btn:hover { border-color: var(--ink); }
 .icon-btn svg { width: 19px; height: 19px; }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- sky + forecast ---------- */
 
@@ -268,6 +271,7 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 .shot button.open { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
 .shot img, .shot video { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
 .shot button.open:hover img { transform: scale(1.04); }
+.shot button.open:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .shot figcaption {
   position: absolute; inset: auto 0 0 0; padding: 1.6rem .7rem .5rem; color: #fff; font-size: .8rem; pointer-events: none;
   background: linear-gradient(transparent, rgb(0 0 0 / .7));
@@ -313,10 +317,11 @@ textarea { resize: vertical; min-height: 5rem; }
 
 dialog.lightbox {
   border: 0; padding: 0; background: transparent; color: #fff;
-  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; overflow: hidden;
+  width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; overflow: hidden;
 }
 dialog.lightbox::backdrop { background: rgb(5 10 12 / .93); }
 .lb-stage { width: 100%; height: 100%; display: grid; place-items: center; padding: 3.5rem 1rem 4rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
 dialog.lightbox.loading .lb-stage::before {
   content: ""; width: 42px; height: 42px; border-radius: 50%;
   border: 3px solid rgb(255 255 255 / .25); border-top-color: #fff; animation: spin .8s linear infinite;
@@ -324,7 +329,7 @@ dialog.lightbox.loading .lb-stage::before {
 /* Sized against the viewport, not the grid cell: a percentage of an auto-sized cell does not
    constrain a tall picture, which would then spill out and need scrolling. */
 .lb-stage img {
-  max-width: calc(100vw - 2rem); max-height: calc(100dvh - 7.5rem);
+  max-width: calc(100vw - 2rem); max-height: calc(100vh - 7.5rem); max-height: calc(100dvh - 7.5rem);
   width: auto; height: auto; object-fit: contain; border-radius: 6px;
 }
 .lb-caption { position: absolute; left: 0; right: 0; bottom: 1rem; text-align: center; font-size: .92rem; padding: 0 4rem; opacity: .9; }

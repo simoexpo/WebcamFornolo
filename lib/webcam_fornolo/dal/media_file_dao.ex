@@ -16,6 +16,7 @@ defmodule WebcamFornolo.Dal.MediaFileDao do
         Logger.debug("found media #{file_name} on DB")
         media_path = S3Dal.get_media_path(media_file)
         MediaFileMapper.from(media_file, media_path)
+
       _ ->
         :error
     end

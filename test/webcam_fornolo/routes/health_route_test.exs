@@ -7,9 +7,10 @@ defmodule WebcamFornolo.Routes.HealthRouteTest do
   @opts Routes.init([])
 
   test "GET /api/health should return 200 OK" do
-    conn = :get
-    |> conn("/api/health")
-    |> Routes.call(@opts)
+    conn =
+      :get
+      |> conn("/api/health")
+      |> Routes.call(@opts)
 
     assert conn.state == :sent
     assert conn.status == 200

@@ -10,6 +10,10 @@
   <meta name="theme-color" content="#0f1a1d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/img/webcamicon.ico">
   <link rel="stylesheet" href="/css/site.css">
+  <!-- The header is drawn by the script: keep the page hidden until then (3 s at most) so it does not jump. -->
+  <script>document.documentElement.classList.add("booting"); setTimeout(() => document.documentElement.classList.remove("booting"), 3000);</script>
+  <link rel="modulepreload" href="/js/site.js">
+  <link rel="modulepreload" href="/js/i18n.js">
   <script type="module" src="/js/upload.js"></script>
 </head>
 
@@ -23,7 +27,7 @@
           <button class="btn ghost" type="button" id="add-item" data-i18n="upload.add">+ Aggiungi un file</button>
           <button class="btn ghost" type="button" id="remove-item" data-i18n="upload.remove">− Togli l'ultimo</button>
         </div>
-        <div><button class="btn" type="button" id="upload-btn" data-i18n="upload.submit">Carica</button></div>
+        <div><button class="btn" type="button" id="upload-btn"></button></div>
       </div>
     </section>
   </main>

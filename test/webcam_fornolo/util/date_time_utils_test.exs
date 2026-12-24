@@ -8,7 +8,7 @@ defmodule WebcamFornolo.Util.DateTimeUtilTest do
     now = DateTimeUtil.now()
     future = DateTime.utc_now()
 
-    assert now >= past
+    assert DateTime.compare(now, past) != :lt
     assert now <= future
   end
 
@@ -28,7 +28,7 @@ defmodule WebcamFornolo.Util.DateTimeUtilTest do
   end
 
   test "DateTimeUtil should return a DateTime from utc" do
-    utc_seconds = 1579806189
+    utc_seconds = 1_579_806_189
     date_time = DateTimeUtil.from_utc(utc_seconds)
 
     assert date_time == ~U[2020-01-23 19:03:09Z]

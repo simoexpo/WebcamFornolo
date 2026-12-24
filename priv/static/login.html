@@ -10,6 +10,10 @@
   <meta name="theme-color" content="#0f1a1d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/img/webcamicon.ico">
   <link rel="stylesheet" href="/css/site.css">
+  <!-- The header is drawn by the script: keep the page hidden until then (3 s at most) so it does not jump. -->
+  <script>document.documentElement.classList.add("booting"); setTimeout(() => document.documentElement.classList.remove("booting"), 3000);</script>
+  <link rel="modulepreload" href="/js/site.js">
+  <link rel="modulepreload" href="/js/i18n.js">
   <script type="module" src="/js/login.js"></script>
 </head>
 
@@ -17,10 +21,10 @@
 
   <main class="wrap">
     <section>
-      <form class="form" id="login-form">
+      <form class="form" id="login-form" method="post">
         <p id="login-msg" class="msg" role="alert" hidden></p>
         <div class="field">
-          <label for="password">Password</label>
+          <label for="password" data-i18n="login.password">Password</label>
           <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
         </div>
         <div><button class="btn" type="submit" data-i18n="login.submit">Accedi</button></div>
