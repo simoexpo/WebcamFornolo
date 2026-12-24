@@ -238,12 +238,12 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 
 /* ---------- prose pages ---------- */
 
-/* Every block spans the page width and stacks on small screens. */
+/* Text and blocks span the page width and stack on small screens. */
 .prose { display: grid; gap: 1.5rem; }
 .prose h2 { font-size: 1.6rem; margin: 0 0 .8rem; }
 .prose p { margin: 0; }
 .prose p + p { margin-top: .5rem; }
-.prose .lead { font-size: 1.15rem; padding: 1.5rem 1.6rem; }
+.prose .lead { font-size: 1.15rem; }
 .groups { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .prose a { color: var(--accent); }
 
