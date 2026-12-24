@@ -1,6 +1,8 @@
 // Shared shell for every page: top bar, hero, footer, auth, weather, lightbox.
 // Plain ES modules, no dependencies, no build step.
 
+import { LANGUAGES, lang, locale, pageText, setLang, t, translatePage } from "/js/i18n.js";
+
 export const PLACE = {
   name: "Fornolo",
   // Used for sun times, wind and the forecast.
@@ -59,10 +61,10 @@ export const ICONS = {
 const fmt = (value, digits = 0) =>
   value == null || Number.isNaN(value)
     ? "—"
-    : value.toLocaleString("it-IT", { minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "negative" });
+    : value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits, signDisplay: "negative" });
 
 export const fmtTime = (date) =>
-  new Date(date).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: PLACE.timezone });
+  new Date(date).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: PLACE.timezone });
 
 // ---------- auth (admin only) ----------
 
@@ -90,26 +92,33 @@ async function logout() {
 // ---------- page shell ----------
 
 const PAGES = [
-  { id: "live", label: "Live", href: "/index.html" },
-  { id: "gallery", label: "Galleria", href: "/gallery.html" },
-  { id: "upload", label: "Carica foto", href: "/upload.html", admin: true },
-  { id: "about", label: "Il progetto", href: "/about.html" },
+  { id: "live", href: "/index.html" },
+  { id: "gallery", href: "/gallery.html" },
+  { id: "upload", href: "/upload.html", admin: true },
+  { id: "about", href: "/about.html" },
 ];
 
 function renderTopbar(current) {
-  const nav = el("nav", { class: "nav", id: "nav", "aria-label": "Principale" });
+  const nav = el("nav", { class: "nav", id: "nav", "aria-label": t("nav.main") });
   for (const page of PAGES) {
     if (page.admin && !isLogged()) continue;
-    nav.append(el("a", { href: page.href, "aria-current": page.id === current ? "page" : null }, page.label));
+    nav.append(el("a", { href: page.href, "aria-current": page.id === current ? "page" : null }, t(`nav.${page.id}`)));
   }
   nav.append(
     isLogged()
-      ? el("button", { type: "button", onclick: logout }, "Esci")
-      : el("a", { href: "/login.html", "aria-current": current === "login" ? "page" : null }, "Accedi"),
+      ? el("button", { type: "button", onclick: logout }, t("nav.logout"))
+      : el("a", { href: "/login.html", "aria-current": current === "login" ? "page" : null }, t("nav.login")),
   );
 
+  // Language switch: the current one is marked, the others reload the page in that language.
+  nav.append(el("div", { class: "lang", role: "group", "aria-label": t("nav.language") },
+    ...Object.keys(LANGUAGES).map((code) =>
+      el("button", { type: "button", lang: code, "aria-pressed": String(code === lang), onclick: () => code !== lang && setLang(code) },
+        code.toUpperCase())),
+  ));
+
   const toggle = el("button", {
-    class: "menu-btn", type: "button", "aria-controls": "nav", "aria-expanded": "false", "aria-label": "Menu",
+    class: "menu-btn", type: "button", "aria-controls": "nav", "aria-expanded": "false", "aria-label": t("nav.menu"),
     html: ICONS.menu,
     onclick: () => toggle.setAttribute("aria-expanded", String(nav.classList.toggle("open"))),
   });
@@ -145,7 +154,7 @@ function renderHero({ title, eyebrow }) {
       el("div", {},
         el("p", { class: "eyebrow" }, eyebrow),
         el("h1", {}, title),
-        el("p", { class: "place" }, "Comune di Bedonia (PR) · Alta Val Ceno"),
+        el("p", { class: "place" }, t("place")),
       ),
       el("div", { class: "now", id: "now", hidden: true },
         el("div", { class: "now-icon", id: "now-icon" }),
@@ -161,30 +170,30 @@ function renderFooter() {
     el("div", { class: "wrap" },
       el("span", { class: "dedica" }, "A nonna Nunzia ❤️"),
       el("span", {}, `© ${new Date().getFullYear()} webcamfornolo.org`),
-      el("a", { href: REPO, target: "_blank", rel: "noopener noreferrer", html: `${ICONS.github}<span>Codice su GitHub</span>` }),
+      el("a", { href: REPO, target: "_blank", rel: "noopener noreferrer", html: `${ICONS.github}<span>${t("footer.code")}</span>` }),
     ),
   );
 }
 
 // ---------- weather ----------
 
-// WMO weather interpretation codes -> [icon, Italian description]
+// WMO weather interpretation codes -> [icon, message key]
 const WMO = {
-  0: ["sun", "Sereno"], 1: ["sun", "Poco nuvoloso"], 2: ["partly", "Parzialmente nuvoloso"], 3: ["cloud", "Coperto"],
-  45: ["fog", "Nebbia"], 48: ["fog", "Nebbia con brina"],
-  51: ["rain", "Pioviggine"], 53: ["rain", "Pioviggine"], 55: ["rain", "Pioviggine fitta"],
-  56: ["rain", "Pioviggine gelata"], 57: ["rain", "Pioviggine gelata"],
-  61: ["rain", "Pioggia debole"], 63: ["rain", "Pioggia"], 65: ["rain", "Pioggia forte"],
-  66: ["rain", "Pioggia gelata"], 67: ["rain", "Pioggia gelata"],
-  71: ["snow", "Neve debole"], 73: ["snow", "Neve"], 75: ["snow", "Neve forte"], 77: ["snow", "Nevischio"],
-  80: ["rain", "Rovesci"], 81: ["rain", "Rovesci"], 82: ["rain", "Rovesci forti"],
-  85: ["snow", "Rovesci di neve"], 86: ["snow", "Rovesci di neve"],
-  95: ["storm", "Temporale"], 96: ["storm", "Temporale con grandine"], 99: ["storm", "Temporale con grandine"],
+  0: ["sun", "clear"], 1: ["sun", "mostlyClear"], 2: ["partly", "partly"], 3: ["cloud", "overcast"],
+  45: ["fog", "fog"], 48: ["fog", "rimeFog"],
+  51: ["rain", "drizzle"], 53: ["rain", "drizzle"], 55: ["rain", "denseDrizzle"],
+  56: ["rain", "freezingDrizzle"], 57: ["rain", "freezingDrizzle"],
+  61: ["rain", "lightRain"], 63: ["rain", "rain"], 65: ["rain", "heavyRain"],
+  66: ["rain", "freezingRain"], 67: ["rain", "freezingRain"],
+  71: ["snow", "lightSnow"], 73: ["snow", "snow"], 75: ["snow", "heavySnow"], 77: ["snow", "snowGrains"],
+  80: ["rain", "showers"], 81: ["rain", "showers"], 82: ["rain", "heavyShowers"],
+  85: ["snow", "snowShowers"], 86: ["snow", "snowShowers"],
+  95: ["storm", "storm"], 96: ["storm", "hailStorm"], 99: ["storm", "hailStorm"],
 };
 
 export function describe(code, isDay = true) {
-  const [icon, text] = WMO[code] ?? ["cloud", "—"];
-  return { icon: !isDay && icon === "sun" ? ICONS.moon : ICONS[icon], text };
+  const [icon, key] = WMO[code] ?? ["cloud", null];
+  return { icon: !isDay && icon === "sun" ? ICONS.moon : ICONS[icon], text: key ? t(`sky.${key}`) : "—" };
 }
 
 // Our own station (Netatmo), through the site's API.
@@ -235,9 +244,9 @@ function ensureLightbox() {
   if (lightbox) return lightbox;
   const img = el("img", { alt: "" });
   const caption = el("p", { class: "lb-caption" });
-  const prev = el("button", { class: "lb-btn lb-prev", type: "button", "aria-label": "Precedente", html: ICONS.prev });
-  const next = el("button", { class: "lb-btn lb-next", type: "button", "aria-label": "Successiva", html: ICONS.next });
-  const close = el("button", { class: "lb-btn lb-close", type: "button", "aria-label": "Chiudi", html: ICONS.close });
+  const prev = el("button", { class: "lb-btn lb-prev", type: "button", "aria-label": t("lb.prev"), html: ICONS.prev });
+  const next = el("button", { class: "lb-btn lb-next", type: "button", "aria-label": t("lb.next"), html: ICONS.next });
+  const close = el("button", { class: "lb-btn lb-close", type: "button", "aria-label": t("lb.close"), html: ICONS.close });
   const dialog = el("dialog", { class: "lightbox" }, el("div", { class: "lb-stage" }, img), caption, prev, next, close);
   document.body.append(dialog);
 
@@ -288,7 +297,12 @@ export function openLightbox(items, index = 0) {
 
 // ---------- boot ----------
 
-const { page, title, eyebrow } = document.body.dataset;
+translatePage();
+const { page } = document.body.dataset;
+// The Italian title and eyebrow are in the page; other languages come from the dictionaries.
+const title = pageText(`title.${page}`) ?? (page === "live" ? t("title.live") : document.body.dataset.title);
+const eyebrow = pageText(`eyebrow.${page}`) ?? document.body.dataset.eyebrow;
+document.title = `Webcam Fornolo | ${page === "live" ? eyebrow : title}`;
 document.body.prepend(renderTopbar(page), renderHero({ title, eyebrow }));
 document.body.append(renderFooter());
 fillHeroWeather();

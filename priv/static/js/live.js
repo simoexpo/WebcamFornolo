@@ -1,11 +1,12 @@
 // Home page: the two webcams, the station readings, sun & moon, forecast.
 import { $, el, fmt, fmtTime, ICONS, PLACE, authHeaders, describe, getForecast, getStation, isLogged, openLightbox } from "/js/site.js";
+import { locale, t } from "/js/i18n.js";
 
 const REFRESH_MS = 60_000;
 
 const CAMS = [
-  { id: 2, name: "Webcam Ovest", caption: "La piazzetta di Fornolo, sullo sfondo il campanile di Chiesiola" },
-  { id: 1, name: "Webcam Nord", caption: "La valle dell'Anzola" },
+  { id: 2, name: t("cam.west"), caption: t("cam.west.caption") },
+  { id: 1, name: t("cam.north"), caption: t("cam.north.caption") },
 ];
 
 // ---------- webcams ----------
@@ -14,7 +15,7 @@ const camSrc = (id) => `/api/webcam/${id}?t=${Date.now()}`;
 
 function renderCam(cam) {
   const img = el("img", { id: `cam-${cam.id}`, alt: `${cam.name}: ${cam.caption}`, width: 1920, height: 1120 });
-  const view = el("button", { class: "cam-view loading", type: "button", "aria-label": `Ingrandisci ${cam.name}` },
+  const view = el("button", { class: "cam-view loading", type: "button", "aria-label": t("cam.enlarge", cam.name), "data-failed": t("cam.unavailable") },
     img,
     el("span", { class: "badge", html: "<i></i>LIVE" }),
   );
@@ -34,19 +35,19 @@ function renderCam(cam) {
     CAMS.indexOf(cam),
   );
 
-  const expand = el("button", { class: "icon-btn", type: "button", title: "Schermo intero", "aria-label": `Ingrandisci ${cam.name}`, html: ICONS.expand, onclick: view.onclick });
+  const expand = el("button", { class: "icon-btn", type: "button", title: t("cam.fullscreen"), "aria-label": t("cam.enlarge", cam.name), html: ICONS.expand, onclick: view.onclick });
   const actions = el("div", { class: "cam-actions" }, expand);
 
   if (isLogged()) {
-    const reset = el("button", { class: "btn warn small", type: "button" }, "Riavvia");
+    const reset = el("button", { class: "btn warn small", type: "button" }, t("cam.restart"));
     reset.onclick = async () => {
-      if (!confirm(`Riavviare la ${cam.name}?`)) return;
+      if (!confirm(t("cam.restartConfirm", cam.name))) return;
       reset.disabled = true;
-      reset.textContent = "Attendi…";
+      reset.textContent = t("wait");
       const res = await fetch(`/api/webcam/${cam.id}/reset`, { method: "POST", headers: authHeaders() }).catch(() => null);
-      alert(res?.ok ? "Webcam riavviata." : "Riavvio non riuscito.");
+      alert(res?.ok ? t("cam.restarted") : t("cam.restartFailed"));
       reset.disabled = false;
-      reset.textContent = "Riavvia";
+      reset.textContent = t("cam.restart");
     };
     actions.prepend(reset);
   }
@@ -75,8 +76,6 @@ function dewPoint(temp, humidity) {
   return (243.12 * gamma) / (17.62 - gamma);
 }
 
-const COMPASS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
-
 function stat(icon, label, value, unit, sub) {
   return el("div", { class: "stat" },
     el("dt", { html: `${ICONS[icon]}${label}` }),
@@ -88,50 +87,47 @@ async function renderStats() {
   const [station, forecast] = await Promise.all([getStation(), getForecast()]);
   const out = station?.outdoor_weather_data;
   if (!out) {
-    $("#updated").textContent = "Stazione meteo non raggiungibile in questo momento.";
+    $("#updated").textContent = t("stat.unreachable");
     return;
   }
   const wind = forecast?.current;
   const items = [
-    stat("temp", "Temperatura", fmt(out.temperature, 1), "°C",
+    stat("temp", t("stat.temp"), fmt(out.temperature, 1), "°C",
       out.min_temp != null ? `<span class="range"><span>min ${fmt(out.min_temp, 1)}°</span><span>max ${fmt(out.max_temp, 1)}°</span></span>` : ""),
-    stat("drop", "Umidità", fmt(out.humidity), "%"),
-    stat("dew", "Punto di rugiada", fmt(dewPoint(out.temperature, out.humidity), 1), "°C"),
-    stat("rain", "Pioggia", fmt(out.rain, 1), out.rain == null ? "" : "mm", out.rain == null ? "pluviometro non disponibile" : ""),
-    stat("gauge", "Pressione", fmt(station.indoor_weather_data?.pressure), "hPa"),
+    stat("drop", t("stat.humidity"), fmt(out.humidity), "%"),
+    stat("dew", t("stat.dew"), fmt(dewPoint(out.temperature, out.humidity), 1), "°C"),
+    stat("rain", t("stat.rain"), fmt(out.rain, 1), out.rain == null ? "" : "mm", out.rain == null ? t("stat.noGauge") : ""),
+    stat("gauge", t("stat.pressure"), fmt(station.indoor_weather_data?.pressure), "hPa"),
   ];
   if (wind) {
-    items.push(stat("wind", "Vento", fmt(wind.wind_speed_10m), "km/h",
-      `da ${COMPASS[Math.round(wind.wind_direction_10m / 45) % 8]} · raffiche ${fmt(wind.wind_gusts_10m)} · stimato`));
+    items.push(stat("wind", t("stat.wind"), fmt(wind.wind_speed_10m), "km/h",
+      t("stat.windSub", t("compass")[Math.round(wind.wind_direction_10m / 45) % 8], fmt(wind.wind_gusts_10m))));
   }
   $("#stats").replaceChildren(...items);
   $("#stats").hidden = false;
   $("#updated").textContent =
-    `Dati della nostra stazione meteo a Fornolo, aggiornati alle ${fmtTime(station.time)}.` +
-    (wind ? " Cielo e vento sono stime di Open-Meteo, non misure della stazione." : "");
+    t("stat.updated", fmtTime(station.time)) + (wind ? ` ${t("stat.estimates")}` : "");
 }
 
 // ---------- sun & moon ----------
 
-const MOON = [
-  ["🌑", "Luna nuova"], ["🌒", "Luna crescente"], ["🌓", "Primo quarto"], ["🌔", "Gibbosa crescente"],
-  ["🌕", "Luna piena"], ["🌖", "Gibbosa calante"], ["🌗", "Ultimo quarto"], ["🌘", "Luna calante"],
-];
+const MOON_EMOJI = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
 
 function moonPhase(date = new Date()) {
   const SYNODIC = 29.530588853;
   const age = (((date - Date.UTC(2000, 0, 6, 18, 14)) / 86_400_000) % SYNODIC + SYNODIC) % SYNODIC;
-  const [emoji, name] = MOON[Math.round((age / SYNODIC) * 8) % 8];
+  const phase = Math.round((age / SYNODIC) * 8) % 8;
+  const [emoji, name] = [MOON_EMOJI[phase], t("moon")[phase]];
   const lit = Math.round(((1 - Math.cos((2 * Math.PI * age) / SYNODIC)) / 2) * 100);
   return { emoji, name, lit };
 }
 
 function sunArc(fraction) {
-  const t = Math.min(Math.max(fraction, 0), 1);
-  const x = 150 - 130 * Math.cos(Math.PI * t);
-  const y = 82 - 70 * Math.sin(Math.PI * t);
+  const progress = Math.min(Math.max(fraction, 0), 1);
+  const x = 150 - 130 * Math.cos(Math.PI * progress);
+  const y = 82 - 70 * Math.sin(Math.PI * progress);
   const up = fraction > 0 && fraction < 1;
-  return `<svg class="sun-arc" viewBox="0 0 300 96" role="img" aria-label="Percorso del sole">
+  return `<svg class="sun-arc" viewBox="0 0 300 96" role="img" aria-label="${t("sun.path")}">
     <path d="M20 82 A130 70 0 0 1 280 82" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 5"/>
     <path d="M8 82h284" stroke="currentColor" stroke-width="1.5"/>
     ${up ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#f2a93b"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="#f2a93b" opacity=".25"/>` : ""}
@@ -141,7 +137,7 @@ function sunArc(fraction) {
 async function renderSky() {
   const forecast = await getForecast();
   const moon = moonPhase();
-  const rows = [["Luna", `${moon.emoji} ${moon.name} · ${moon.lit}%`]];
+  const rows = [[t("sun.moon"), `${moon.emoji} ${moon.name} · ${moon.lit}%`]];
   const sky = $("#sky");
 
   if (forecast?.daily) {
@@ -157,13 +153,13 @@ async function renderSky() {
     sky.append(
       el("div", { html: sunArc((nowMin - minutes(sunrise)) / length) }),
       el("div", { class: "sun-times" },
-        el("div", {}, el("span", {}, "Alba"), el("b", {}, sunrise.slice(11))),
-        el("div", {}, el("span", {}, "Tramonto"), el("b", {}, sunset.slice(11))),
+        el("div", {}, el("span", {}, t("sun.rise")), el("b", {}, sunrise.slice(11))),
+        el("div", {}, el("span", {}, t("sun.set")), el("b", {}, sunset.slice(11))),
       ),
     );
     rows.unshift(
-      ["Ore di luce", `${Math.floor(length / 60)} h ${length % 60} min`],
-      ["Domani", delta === 0 ? "stessa durata" : `${Math.abs(delta)} min ${delta > 0 ? "in più" : "in meno"}`],
+      [t("sun.daylight"), t("sun.duration", Math.floor(length / 60), length % 60)],
+      [t("sun.tomorrow"), delta === 0 ? t("sun.same") : t(delta > 0 ? "sun.more" : "sun.less", Math.abs(delta))],
     );
   }
 
@@ -176,18 +172,18 @@ async function renderForecast() {
   const daily = (await getForecast())?.daily;
   const list = $("#forecast");
   if (!daily) {
-    list.replaceWith(el("p", { class: "credit" }, "Previsioni non disponibili in questo momento."));
+    list.replaceWith(el("p", { class: "credit" }, t("fc.unavailable")));
     return;
   }
   // Skip today: the station above already tells what is happening now.
   for (let i = 1; i < daily.time.length; i++) {
     const { icon, text } = describe(daily.weather_code[i]);
-    const day = new Date(`${daily.time[i]}T12:00`).toLocaleDateString("it-IT", { weekday: "short", day: "numeric" });
+    const day = new Date(`${daily.time[i]}T12:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric" });
     const snow = daily.snowfall_sum[i];
     const rain = daily.precipitation_sum[i];
-    const extra = snow > 0 ? ` <em>· ${fmt(snow, 1)} cm neve</em>` : rain > 0 ? ` <em>· ${fmt(rain, 1)} mm</em>` : "";
+    const extra = snow > 0 ? ` <em>· ${t("fc.snow", fmt(snow, 1))}</em>` : rain > 0 ? ` <em>· ${fmt(rain, 1)} mm</em>` : "";
     list.append(el("li", {},
-      el("span", { class: "day" }, i === 1 ? "Domani" : day),
+      el("span", { class: "day" }, i === 1 ? t("fc.tomorrow") : day),
       el("span", { html: icon }),
       el("span", { class: "desc", html: `${text}${extra}` }),
       el("span", { class: "temps", html: `${fmt(daily.temperature_2m_max[i])}°<span>${fmt(daily.temperature_2m_min[i])}°</span>` }),

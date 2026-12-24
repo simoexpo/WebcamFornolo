@@ -1,4 +1,5 @@
 import { $, el, authHeaders, isLogged, openLightbox } from "/js/site.js";
+import { t } from "/js/i18n.js";
 
 const PAGE_SIZE = 12;
 
@@ -10,10 +11,10 @@ let loading = false;
 let done = false;
 
 async function remove(item, figure) {
-  if (!confirm("Eliminare questo file?")) return;
+  if (!confirm(t("gal.deleteConfirm"))) return;
   const res = await fetch(`/api/media/${item.id}`, { method: "DELETE", headers: authHeaders() }).catch(() => null);
   if (res?.ok) figure.remove();
-  else alert("Eliminazione non riuscita.");
+  else alert(t("gal.deleteFailed"));
 }
 
 function renderItem(item) {
@@ -26,13 +27,13 @@ function renderItem(item) {
   } else {
     const index = photos.push({ src: item.path, caption }) - 1;
     figure.append(
-      el("button", { class: "open", type: "button", "aria-label": caption ? `Apri foto: ${caption}` : "Apri foto", onclick: () => openLightbox(photos, index) },
+      el("button", { class: "open", type: "button", "aria-label": caption ? `${t("gal.open")}: ${caption}` : t("gal.open"), onclick: () => openLightbox(photos, index) },
         el("img", { src: item.path, alt: item.description ?? "", loading: "lazy", decoding: "async" })),
       caption ? el("figcaption", {}, caption) : null,
     );
   }
   if (isLogged()) {
-    figure.append(el("button", { class: "del", type: "button", onclick: () => remove(item, figure) }, "Elimina"));
+    figure.append(el("button", { class: "del", type: "button", onclick: () => remove(item, figure) }, t("gal.delete")));
   }
   return figure;
 }
@@ -40,7 +41,7 @@ function renderItem(item) {
 async function loadMore() {
   if (loading || done) return;
   loading = true;
-  status.textContent = "Caricamento…";
+  status.textContent = t("gal.loading");
   try {
     const res = await fetch(`/api/media?page=${page}&rpp=${PAGE_SIZE}`);
     if (!res.ok) throw new Error(res.status);
@@ -48,9 +49,9 @@ async function loadMore() {
     grid.append(...data.items.map(renderItem));
     page += 1;
     done = data.items.length === 0 || page >= data.total_pages;
-    status.textContent = done ? (grid.childElementCount ? "Fine delle foto." : "Ancora nessuna foto.") : "";
+    status.textContent = done ? t(grid.childElementCount ? "gal.end" : "gal.empty") : "";
   } catch {
-    status.textContent = "Non riesco a caricare le foto. Riprova più tardi.";
+    status.textContent = t("gal.error");
     done = true;
   }
   loading = false;
