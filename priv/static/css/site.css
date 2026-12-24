@@ -199,7 +199,6 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 }
 .icon-btn:hover { border-color: var(--ink); }
 .icon-btn svg { width: 19px; height: 19px; }
-.icon-btn.spin svg { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- sky + forecast ---------- */

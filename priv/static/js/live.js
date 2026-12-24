@@ -34,9 +34,8 @@ function renderCam(cam) {
     CAMS.indexOf(cam),
   );
 
-  const refresh = el("button", { class: "icon-btn", type: "button", title: "Aggiorna", "aria-label": `Aggiorna ${cam.name}`, html: ICONS.refresh, onclick: load });
   const expand = el("button", { class: "icon-btn", type: "button", title: "Schermo intero", "aria-label": `Ingrandisci ${cam.name}`, html: ICONS.expand, onclick: view.onclick });
-  const actions = el("div", { class: "cam-actions" }, refresh, expand);
+  const actions = el("div", { class: "cam-actions" }, expand);
 
   if (isLogged()) {
     const reset = el("button", { class: "btn warn small", type: "button" }, "Riavvia");

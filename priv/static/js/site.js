@@ -40,7 +40,6 @@ export const ICONS = {
   prev: svg(`<path d="M15 5l-7 7 7 7"/>`),
   next: svg(`<path d="M9 5l7 7-7 7"/>`),
   expand: svg(`<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`),
-  refresh: svg(`<path d="M20 11a8 8 0 1 0-2.3 6.2M20 4v7h-7"/>`),
   temp: svg(`<path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/>`),
   drop: svg(`<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>`),
   gauge: svg(`<path d="M4 17a8 8 0 1 1 16 0M12 17l4-6"/>`),
