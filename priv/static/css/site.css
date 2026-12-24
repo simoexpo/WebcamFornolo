@@ -244,7 +244,7 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 .prose p { margin: 0; }
 .prose p + p { margin-top: .5rem; }
 .prose .lead { font-size: 1.15rem; }
-.groups { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.groups { display: grid; gap: 1.5rem; }
 .prose a { color: var(--accent); }
 
 .kit { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
