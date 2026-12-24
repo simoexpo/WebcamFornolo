@@ -250,7 +250,7 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 .kit h3 { font-size: 1.1rem; margin: .4rem 0 .2rem; }
 .kit p { margin: 0; color: var(--muted); font-size: .9rem; }
 
-.notice { color: var(--muted); font-size: .85rem; max-width: 80ch; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; }
+.notice { color: var(--muted); font-size: .85rem; max-width: 80ch; margin: clamp(2.5rem, 5vw, 3.5rem) auto 0; text-align: center; text-wrap: balance; }
 
 /* ---------- gallery ---------- */
 
