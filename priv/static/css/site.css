@@ -238,17 +238,21 @@ section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
 
 /* ---------- prose pages ---------- */
 
-.prose { max-width: 720px; }
-.prose h2 { font-size: 1.6rem; margin: 2rem 0 .6rem; }
-.prose p { margin: .6rem 0; }
+/* Every block spans the page width and stacks on small screens. */
+.prose { display: grid; gap: 1.5rem; }
+.prose h2 { font-size: 1.6rem; margin: 0 0 .8rem; }
+.prose p { margin: 0; }
+.prose p + p { margin-top: .5rem; }
+.prose .lead { font-size: 1.15rem; padding: 1.5rem 1.6rem; }
+.groups { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .prose a { color: var(--accent); }
 
-.kit { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); margin-top: 1rem; }
+.kit { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .kit a { display: block; text-decoration: none; color: var(--ink); }
 .kit a:hover { outline: 2px solid var(--accent); }
 .kit .qty { font-family: var(--serif); font-size: 2rem; color: var(--accent); line-height: 1; }
 .kit h3 { font-size: 1.1rem; margin: .4rem 0 .2rem; }
-.kit p { margin: 0; color: var(--muted); font-size: .9rem; }
+.kit p { color: var(--muted); font-size: .9rem; }
 
 .notice { color: var(--muted); font-size: .85rem; max-width: 80ch; margin: clamp(2.5rem, 5vw, 3.5rem) auto 0; text-align: center; text-wrap: balance; }
 
