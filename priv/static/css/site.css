@@ -112,14 +112,15 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; mar
 /* ---------- hero ---------- */
 
 .hero { position: relative; color: #fff; isolation: isolate; overflow: hidden; }
-.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+/* Anchored low: when the photo is cropped, the sky goes first and the village stays. */
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 85%; z-index: -2; }
 .hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgb(10 24 28 / .30) 0%, rgb(10 24 28 / .45) 45%, rgb(10 24 28 / .82) 100%);
 }
 .hero .wrap {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
-  gap: 1.5rem 3rem; padding-block: clamp(3rem, 12vw, 8rem) 2rem;
+  gap: 1.5rem 3rem; padding-block: clamp(4.5rem, 16vw, 11.5rem) 2rem;
 }
 
 .eyebrow {
