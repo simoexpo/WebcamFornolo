@@ -224,7 +224,7 @@ async function fillHeroWeather() {
     $("#now-icon").innerHTML = sky.icon;
     lines.push(`<strong>${sky.text}</strong>`);
   }
-  if (outdoor.min_temp != null) lines.push(`min ${fmt(outdoor.min_temp, 1)}° · max ${fmt(outdoor.max_temp, 1)}°`);
+  if (outdoor.min_temp != null) lines.push(`<span class="range"><span>min ${fmt(outdoor.min_temp, 1)}°</span><span>max ${fmt(outdoor.max_temp, 1)}°</span></span>`);
   $("#now-meta").innerHTML = lines.join("");
   $("#now").hidden = false;
 }

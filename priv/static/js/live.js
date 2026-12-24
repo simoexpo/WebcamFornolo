@@ -95,7 +95,7 @@ async function renderStats() {
   const wind = forecast?.current;
   const items = [
     stat("temp", "Temperatura", fmt(out.temperature, 1), "°C",
-      out.min_temp != null ? `min ${fmt(out.min_temp, 1)}° · max ${fmt(out.max_temp, 1)}°` : ""),
+      out.min_temp != null ? `<span class="range"><span>min ${fmt(out.min_temp, 1)}°</span><span>max ${fmt(out.max_temp, 1)}°</span></span>` : ""),
     stat("drop", "Umidità", fmt(out.humidity), "%"),
     stat("dew", "Punto di rugiada", fmt(dewPoint(out.temperature, out.humidity), 1), "°C"),
     stat("rain", "Pioggia", fmt(out.rain, 1), out.rain == null ? "" : "mm", out.rain == null ? "pluviometro non disponibile" : ""),
