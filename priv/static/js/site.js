@@ -138,8 +138,8 @@ function heroImage() {
   return img;
 }
 
-function renderHero({ title, eyebrow, slim }) {
-  return el("header", { class: `hero${slim ? " slim" : ""}` },
+function renderHero({ title, eyebrow }) {
+  return el("header", { class: "hero" },
     heroImage(),
     el("div", { class: "wrap" },
       el("div", {},
@@ -289,7 +289,7 @@ export function openLightbox(items, index = 0) {
 // ---------- boot ----------
 
 const { page, title, eyebrow } = document.body.dataset;
-document.body.prepend(renderTopbar(page), renderHero({ title, eyebrow, slim: page !== "live" }));
+document.body.prepend(renderTopbar(page), renderHero({ title, eyebrow }));
 document.body.append(renderFooter());
 fillHeroWeather();
 
